@@ -4,6 +4,10 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
+/// <summary>
+/// Reproducible Android APK entry point for Unity Build Automation or a
+/// Unity Editor batch-mode build. The project must include Android Build Support.
+/// </summary>
 public static class GalaxyAndroidBuild
 {
     public static void Build()
@@ -11,7 +15,20 @@ public static class GalaxyAndroidBuild
         const string scenePath = "Assets/Scenes/GalaxyExplorer.unity";
         const string outputPath = "Build/Android/GalaxyExplorer.apk";
 
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+            throw new System.Exception("Android Build Support is not installed in this Unity build agent.");
+
         GalaxyProjectSetup.ApplyAndroidDefaults();
+
+        // BuildPlayer must run with Android selected as the active target.
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+        {
+            bool switched = EditorUserBuildSettings.SwitchActiveBuildTarget(
+                BuildTargetGroup.Android, BuildTarget.Android);
+            if (!switched || EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                throw new System.Exception("Could not switch the active Unity build target to Android.");
+        }
+
         GalaxySceneInstaller.EnsureStarterScene();
 
         if (!File.Exists(scenePath))
@@ -25,6 +42,12 @@ public static class GalaxyAndroidBuild
 
         EditorUserBuildSettings.buildAppBundle = false;
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.activeInputHandler = PlayerSettings.ActiveInputHandler.Both;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.galaxyexplorer.mobile");
 
         var options = new BuildPlayerOptions
         {
@@ -34,7 +57,7 @@ public static class GalaxyAndroidBuild
             options = BuildOptions.None
         };
 
-        Debug.Log("Galaxy Explorer Android APK build started.");
+        Debug.Log("Galaxy Explorer Android ARM64 APK build started.");
         BuildReport report = BuildPipeline.BuildPlayer(options);
         Debug.Log("Galaxy Explorer build result: " + report.summary.result
             + "; errors=" + report.summary.totalErrors
