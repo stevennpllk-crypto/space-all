@@ -20,3 +20,5 @@ jobs:
           python-version: "3.x"
       - name: Validate required files and JSON
         run: python Tools/validate_project.py
+      - name: Validate JASSIM COSMOS HTML and JavaScript
+        run: python Tools/validate_cosmos.py
