@@ -22,7 +22,7 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 
 ## Deployment
 
-Latest deployment trigger: the browser explorer branch includes the GitHub Pages workflow. A push touching this folder starts the deployment workflow automatically.
+Latest deployment trigger: after enabling GitHub Actions as the Pages source, this commit triggers a fresh deployment from the `jassim-space-explorer-web` branch. The expected project URL is `https://stevennpllk-crypto.github.io/space-all/`.
 The GitHub Actions workflow is configured to deploy the `browser-explorer/` folder to GitHub Pages when changes are pushed to this branch. Enable Pages with **Build and deployment → GitHub Actions** if it is not already enabled. A configured workflow does not by itself confirm that a Pages deployment has succeeded.
 
 ## Current limitations
