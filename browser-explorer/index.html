@@ -156,14 +156,11 @@ function updateMoonPhase(){
  if(lastIllumination!==null&&Math.abs(illumination-lastIllumination)>.00002)phaseTrend=illumination>lastIllumination?'متزايد':'متناقص';
  lastIllumination=illumination;
  let phase;
- if(illumination<.035)phase='المحاق';
- else if(illumination<.23)phase=phaseTrend==='متزايد'?'هلال متزايد':'هلال متناقص';
- else if(illumination<.28)phase=phaseTrend==='متزايد'?'التربيع الأول':'التربيع الأخير';
- else if(illumination<.48)phase=phaseTrend==='متزايد'?'أحدب متزايد':'أحدب متناقص';
- else if(illumination<.53)phase='البدر';
- else if(illumination<.76)phase=phaseTrend==='متزايد'?'أحدب متزايد':'أحدب متناقص';
- else if(illumination<.97)phase=phaseTrend==='متزايد'?'أحدب متزايد':'هلال متناقص';
- else phase=phaseTrend==='متزايد'?'البدر':'البدر';
+ if(illumination<.025)phase='المحاق';
+ else if(illumination<.48)phase=phaseTrend==='متزايد'?'هلال متزايد':'هلال متناقص';
+ else if(illumination<=.52)phase=phaseTrend==='متزايد'?'التربيع الأول':'التربيع الأخير';
+ else if(illumination<.975)phase=phaseTrend==='متزايد'?'أحدب متزايد':'أحدب متناقص';
+ else phase='البدر';
  phaseStatus.textContent='طور القمر: '+phase+' • الجزء المضاء: '+Math.round(illumination*100)+'%';
 }
 document.querySelector('#phases').onclick=()=>{
