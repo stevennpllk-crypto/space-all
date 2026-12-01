@@ -49,3 +49,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - Close-up camera clipping and zoom limits are adjusted to allow closer inspection of small moons; selected moon details now show parent planet, modeled inclination, and retrograde direction when applicable.
 - Added an interactive Earth–Moon eclipse teaching mode. It displays the Sun–Earth axis, illustrative lunar shadow geometry, and a live alignment status distinguishing a possible solar-eclipse alignment, possible lunar-eclipse alignment, and non-alignment.
 - The eclipse visualization is an educational geometric indicator, not a precision eclipse predictor or a physically scaled shadow simulation.
+- Added a live lunar-phase teaching panel with an estimated illuminated fraction and phase labels (new moon, waxing/waning crescent, first/last quarter, waxing/waning gibbous, and full moon), calculated from the current Sun–Earth–Moon geometry.
+- Lunar phase readout is an educational visualization; orbital distances, inclinations, and time scaling in this scene are simplified and are not intended for precision ephemeris calculations.
