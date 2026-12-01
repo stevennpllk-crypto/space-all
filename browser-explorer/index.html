@@ -184,7 +184,8 @@ function updateSurfaceReadout(){
  const localCamera=camera.position.clone().sub(worldPosition).applyQuaternion(o.mesh.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
  const latitude=Math.asin(THREE.MathUtils.clamp(localCamera.y,-1,1))*180/Math.PI;
  const longitude=Math.atan2(localCamera.z,localCamera.x)*180/Math.PI;
- const cameraDistance=camera.position.distanceTo(worldPosition);const altitude=Math.max(0,cameraDistance-o.r);\n surfaceStatus.textContent='مسح '+o.name+' • خط العرض '+latitude.toFixed(1)+'° • خط الطول '+longitude.toFixed(1)+'° • ارتفاع الكاميرا التقريبي '+altitude.toFixed(2)+' وحدة';
+ const cameraDistance=camera.position.distanceTo(worldPosition);const altitude=Math.max(0,cameraDistance-o.r);
+ surfaceStatus.textContent='مسح '+o.name+' • خط العرض '+latitude.toFixed(1)+'° • خط الطول '+longitude.toFixed(1)+'° • ارتفاع الكاميرا التقريبي '+altitude.toFixed(2)+' وحدة';
 }
 document.querySelector('#surfaceMode').onclick=()=>{
  const o=objects[selected];
