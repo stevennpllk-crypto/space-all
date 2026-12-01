@@ -90,7 +90,7 @@ const glow=new THREE.Sprite(glowMat);glow.scale.set(13,13,1);glow.position.set(0
 const starPositions=[],starColors=[];const rand=seeded(8128);
 for(let i=0;i<3000;i++){const radius=75+rand()*210,theta=rand()*Math.PI*2,phi=Math.acos(2*rand()-1);starPositions.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta));const v=.55+rand()*.45;starColors.push(v*.72,v*.84,v);}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({size:.23,vertexColors:true,sizeAttenuation:true,transparent:true,opacity:.92}));scene.add(stars);
-const objects={},extras=[],orbitLines=[];
+const objects={},extras=[],orbitLines=[];let earthMoonOrbit=null;
 for(const b of bodies){
  const map=makeTexture(b.kind,b.color);
  const material=b.kind==='sun'?new THREE.MeshBasicMaterial({map,color:0xffffff}):new THREE.MeshStandardMaterial({map,roughness:b.kind==='ice'?.48:.92,metalness:0});
@@ -101,15 +101,15 @@ for(const b of bodies){
  }
  if(b.id==='earth'){
   const cloudCanvas=document.createElement('canvas');cloudCanvas.width=512;cloudCanvas.height=256;const cx=cloudCanvas.getContext('2d'),rr=seeded(404);
-  for(let i=0;i<180;i++){cx.fillStyle='rgba(255,255,255,'+(.08+rr()*.22)+')';cx.beginPath();cx.ellipse(rr()*512,rr()*256,4+rr()*24,2+rr()*7,rr()*3,0,Math.PI*2);cx.fill();}
+  for(let i=0;i<65;i++){cx.fillStyle='rgba(255,255,255,'+(.035+rr()*.10)+')';cx.beginPath();cx.ellipse(rr()*512,rr()*256,7+rr()*22,4+rr()*10,rr()*3,0,Math.PI*2);cx.fill();}
   const cloudMap=new THREE.CanvasTexture(cloudCanvas);cloudMap.colorSpace=THREE.SRGBColorSpace;
   const cloud=new THREE.Mesh(new THREE.SphereGeometry(b.r*1.012,40,28),new THREE.MeshStandardMaterial({map:cloudMap,transparent:true,opacity:.52,depthWrite:false}));mesh.add(cloud);extras.push(cloud);
-  const moonOrbit=new THREE.Mesh(new THREE.RingGeometry(1.25,1.27,96),new THREE.MeshBasicMaterial({color:0x6c849e,side:THREE.DoubleSide,transparent:true,opacity:.35}));moonOrbit.rotation.x=-Math.PI/2;mesh.add(moonOrbit);
+  const moonOrbit=new THREE.Mesh(new THREE.RingGeometry(1.25,1.27,96),new THREE.MeshBasicMaterial({color:0x6c849e,side:THREE.DoubleSide,transparent:true,opacity:.35}));moonOrbit.rotation.x=-Math.PI/2;mesh.add(moonOrbit);earthMoonOrbit=moonOrbit;
   const moon=new THREE.Mesh(new THREE.SphereGeometry(.16,24,16),new THREE.MeshStandardMaterial({color:0xb9bdc5,roughness:1}));moon.position.set(1.8,0,0);mesh.add(moon);extras.push(moon);
  }
 }
 let selected='overview',tourTimer=null;
-function markSelected(id){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.id===id));orbitLines.forEach(o=>o.visible=id==='');}
+function markSelected(id){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.id===id));orbitLines.forEach(o=>o.visible=id==='');if(earthMoonOrbit)earthMoonOrbit.visible=id==='';}
 function overview(){selected='overview';nameLabel.textContent='النظام الشمسي';hintLabel.textContent='منظور شامل • اختر كوكباً للاقتراب واستكشافه';markSelected('');const aspect=Math.max(.35,root.clientWidth/Math.max(1,root.clientHeight));const distance=aspect<.8?78:43;camera.position.set(13,distance*.43,distance*.9);controls.target.set(13,0,0);controls.update();}
 function focus(id){const b=bodies.find(x=>x.id===id);if(!b)return;selected=id;nameLabel.textContent=b.name;hintLabel.textContent='اسحب للدوران • قرّب وباعد بإصبعين';markSelected(id);const target=objects[id].position.clone();const dist=Math.max(3.8,b.r*7.5);camera.position.copy(target.clone().add(new THREE.Vector3(0,dist*.34,dist*.94)));controls.target.copy(target);controls.update();}
 const rail=document.querySelector('#rail');
