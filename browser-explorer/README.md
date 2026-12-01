@@ -33,3 +33,8 @@ A configured workflow does not by itself confirm that a Pages deployment has suc
 
 ## Current limitations
 This is an interactive educational prototype, not a scientific ephemeris or a 1:1 scale model. Planet sizes and distances are compressed for navigation. Surface maps are procedural visual approximations, not NASA imagery or geologically accurate global maps. Orbital paths and the asteroid belt are illustrative, and the Moon's orbit is simplified. There is no surface landing, and physical-device or cross-browser testing has not yet been verified.
+
+### أسماء الأجرام
+- إضافة تسميات عربية فوق الشمس والكواكب داخل المشهد ثلاثي الأبعاد.
+- زر لإظهار أسماء الأجرام أو إخفائها لتقليل ازدحام المشهد عند الحاجة.
+- التسميات جزء من المشهد وتتبع الأجرام أثناء الحركة والدوران.
