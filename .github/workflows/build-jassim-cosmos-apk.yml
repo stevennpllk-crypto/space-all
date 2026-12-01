@@ -30,10 +30,18 @@ jobs:
         working-directory: jassim-cosmos/android-wrapper
         run: gradle --no-daemon assembleDebug
 
+      - name: Verify APK archive and DEX
+        run: |
+          APK="jassim-cosmos/android-wrapper/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          unzip -l "$APK" | grep -q 'classes.dex'
+          sha256sum "$APK"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: jassim-cosmos-spawndroid-test-apk
           path: jassim-cosmos/android-wrapper/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
