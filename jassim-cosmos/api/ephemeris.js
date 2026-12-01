@@ -31,11 +31,13 @@ module.exports = async (req, res) => {
       const payload = await response.json();
       if (payload.error) throw new Error(payload.error);
       const block = String(payload.result || '').split('$$SOE')[1]?.split('$$EOE')[0] || '';
-      const vectorLine = block.split(/\r?\n/).find(line => /\bX\s*=/.test(line));
-      const number = '[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?';
-      const match = vectorLine && vectorLine.match(new RegExp('X\\s*=\\s*(' + number + ')\\s+Y\\s*=\\s*(' + number + ')\\s+Z\\s*=\\s*(' + number + ')', 'i'));
-      if (!match) throw new Error('Could not parse JPL vector for ' + name + ': ' + block.slice(0, 180));
-      return [name, { x: Number(match[1]), y: Number(match[2]), z: Number(match[3]) }];
+      const vectorLine = block.split(/\r?\n/).find(line => line.trim());
+      const fields = vectorLine ? vectorLine.split(',').map(value => value.trim()) : [];
+      const xyz = fields.slice(2, 5).map(Number);
+      if (xyz.length !== 3 || !xyz.every(Number.isFinite)) {
+        throw new Error('Could not parse JPL vector for ' + name + ': ' + block.slice(0, 180));
+      }
+      return [name, { x: xyz[0], y: xyz[1], z: xyz[2] }];
     }));
     return res.status(200).json({
       source: 'NASA/JPL Horizons', center: 'Sun (500@10)',
