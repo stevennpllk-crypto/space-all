@@ -14,7 +14,7 @@
 <header class="top"><div class="brand">JASSIM <span>SPACE</span> EXPLORER</div><div class="actions"><button id="zoomOut" class="btn" aria-label="تصغير">−</button><button id="zoomIn" class="btn" aria-label="تكبير">+</button><button id="home" class="btn">المشهد الكامل</button><button id="quality" class="quality">الجودة: متوازنة</button><button id="pause" class="btn">إيقاف الحركة</button></div></header>
 <aside class="panel glass"><h2>النظام الشمسي</h2><input id="objectSearch" class="search-box" type="search" placeholder="ابحث عن كوكب أو قمر..." aria-label="ابحث عن جرم سماوي" autocomplete="off"><div class="planet-list" id="planetList" aria-live="polite"></div></aside>
 <div class="hint glass">اسحب لتدوير المشهد · عجلة/قرص للتقريب · اختر كوكباً للانتقال إليه</div>
-<section class="info glass"><h1 id="objectName">الشمس</h1><p id="objectDesc">مركز النظام الشمسي ونجمنا الأقرب.</p><div class="stats"><span id="distance">الموقع: المركز</span><span id="diameter">نجم</span><span id="period">—</span><span id="eclipseStatus" style="display:none">وضع الظواهر: متوقف</span><span id="phaseStatus" style="display:none">طور القمر: —</span><span id="surfaceStatus" style="display:none">مسح السطح: —</span><span id="assetStatus">الخرائط: جارٍ التحميل</span></div><p class="texture-credit">خرائط الكواكب: Solar System Scope · CC BY 4.0<br>تضاريس القمر: NASA LRO / LOLA<br>تضاريس المريخ: NASA MOLA (تظليل ارتفاعات)</p><div class="toolbar"><button id="focus">التركيز على الجسم</button><button id="near">استكشاف قريب</button><button id="follow">تفعيل متابعة الجسم</button><button id="speed">سرعة المدار ×1</button><button id="orbits">إخفاء المدارات</button><button id="labels">إخفاء الأسماء</button><button id="eclipses">محاكاة الكسوف والخسوف</button><button id="phases">أطوار القمر</button><button id="surfaceMode">استكشاف السطح</button><button id="marsRelief">تضاريس MOLA: تشغيل</button></div></section>
+<section class="info glass"><h1 id="objectName">الشمس</h1><p id="objectDesc">مركز النظام الشمسي ونجمنا الأقرب.</p><div class="stats"><span id="distance">الموقع: المركز</span><span id="diameter">نجم</span><span id="period">—</span><span id="eclipseStatus" style="display:none">وضع الظواهر: متوقف</span><span id="phaseStatus" style="display:none">طور القمر: —</span><span id="surfaceStatus" style="display:none">مسح السطح: —</span><span id="assetStatus">الخرائط: جارٍ التحميل</span></div><p class="texture-credit">خرائط الكواكب: Solar System Scope · CC BY 4.0<br>خرائط الأقمار: NASA/JPL/USGS (تحميل عند الاختيار)<br>تضاريس القمر: NASA LRO / LOLA<br>تضاريس المريخ: NASA MOLA (تظليل ارتفاعات)</p><div class="toolbar"><button id="focus">التركيز على الجسم</button><button id="near">استكشاف قريب</button><button id="follow">تفعيل متابعة الجسم</button><button id="speed">سرعة المدار ×1</button><button id="orbits">إخفاء المدارات</button><button id="labels">إخفاء الأسماء</button><button id="eclipses">محاكاة الكسوف والخسوف</button><button id="phases">أطوار القمر</button><button id="surfaceMode">استكشاف السطح</button><button id="marsRelief">تضاريس MOLA: تشغيل</button></div></section>
 <div class="help glass"><b>التحكم الحر</b><br>كمبيوتر: WASD للحركة، Q/E للارتفاع، Shift للتسريع، اسحب لتدوير الكاميرا.<br>هاتف: اسحب المشهد لتدويره، واستخدم أزرار الحركة على الشاشة.</div><div class="touchpad"><div class="cluster"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="vertical"><button data-key="e">ارتفاع +</button><button data-key="q">ارتفاع −</button><button data-key="shift">اندفاع</button></div></div>
 </div>
 <script type="module">
@@ -149,17 +149,31 @@ if(name==='المريخ'){
 }
 mesh.position.x=orbit;pivot.add(mesh);if(name==='الأرض'){const clouds=new THREE.Mesh(new THREE.SphereGeometry(r*1.018,48,32),new THREE.MeshStandardMaterial({color:0xffffff,alphaMap:earthCloudTexture,transparent:true,opacity:.72,depthWrite:false,roughness:1}));mesh.add(clouds);cloudLayers.push(clouds)}if(name==='الأرض'||name==='الزهرة'){const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(r*1.045,40,28),new THREE.MeshBasicMaterial({color:name==='الأرض'?0x62baff:0xe8b77b,transparent:true,opacity:name==='الأرض'?.105:.075,side:THREE.BackSide,depthWrite:false}));mesh.add(atmosphere)}const ringPts=[];for(let j=0;j<=256;j++){const a=j/256*Math.PI*2;ringPts.push(new THREE.Vector3(Math.cos(a)*orbit,0,Math.sin(a)*orbit))}const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts),new THREE.LineBasicMaterial({color:0x526783,transparent:true,opacity:.34}));scene.add(line);orbitLines.push(line);if(name==='زحل'){const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*2.25,96),new THREE.MeshBasicMaterial({color:0xc9b58c,side:THREE.DoubleSide,transparent:true,opacity:.72}));ring.rotation.x=Math.PI/2.35;mesh.add(ring)}if(name==='الأرض'){const moonPivot=new THREE.Group();mesh.add(moonPivot);const moonTexture=makeSurfaceTexture(0xaaa99f,'القمر');const moonGeometry=new THREE.SphereGeometry(.62,lowPowerDevice?64:128,lowPowerDevice?32:64);const moonMaterial=new THREE.MeshStandardMaterial({map:moonTexture,bumpMap:moonTexture,bumpScale:.055,roughness:1});const moonHeightMap=textureLoader.load('https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_3_8bit.jpg',loaded=>{loaded.colorSpace=THREE.NoColorSpace;moonMaterial.displacementMap=loaded;moonMaterial.displacementScale=.012;moonMaterial.displacementBias=-.006;moonMaterial.needsUpdate=true;},undefined,error=>console.warn('تعذر تحميل نموذج ارتفاعات LOLA للقمر؛ ستبقى خريطة السطح الأساسية فعالة.',error));moonHeightMap.colorSpace=THREE.NoColorSpace;const moon=new THREE.Mesh(moonGeometry,moonMaterial);moon.position.set(4.2,0,0);moonPivot.add(moon);moonPivot.rotation.z=THREE.MathUtils.degToRad(5.14);moonMesh=moon;moonOrbits.push({pivot:moonPivot,speed:.42,retrograde:false})}objects.push({name,desc,mesh,r,orbit,period,diam,pivot,au:auValues[i],periodDays:period});planetMeshes.push({mesh,pivot,orbit,period,index:i+1})});
 objects.push({name:'القمر',desc:'القمر الطبيعي للأرض؛ يدور حولها ويُظهر لنا أطواراً مختلفة خلال الشهر.',mesh:moonMesh,r:.62,orbit:0,diam:'3,474 كم',periodDays:27.3,au:'',isMoon:true,distanceLabel:'متوسط البعد عن الأرض: 384,400 كم'});
+const naturalMoonTextureUrls={
+ 'آيو':'https://space.jpl.nasa.gov/tmaps/pix/jup1vss2.jpg',
+ 'أوروبا':'https://space.jpl.nasa.gov/tmaps/pix/jup2vss2.jpg',
+ 'غانيميد':'https://space.jpl.nasa.gov/tmaps/pix/jup3vss2.jpg',
+ 'كاليستو':'https://space.jpl.nasa.gov/tmaps/pix/jup4vss2.jpg',
+ 'إنسيلادوس':'https://space.jpl.nasa.gov/tmaps/pix/sat2vss2.jpg',
+ 'ريا':'https://space.jpl.nasa.gov/tmaps/pix/sat5vss2.jpg',
+ 'أرييل':'https://space.jpl.nasa.gov/tmaps/pix/ura1vuu2.jpg',
+ 'أومبريل':'https://space.jpl.nasa.gov/tmaps/pix/ura2vuu2.jpg',
+ 'تيتانيا':'https://space.jpl.nasa.gov/tmaps/pix/ura3vuu2.jpg',
+ 'أوبيرون':'https://space.jpl.nasa.gov/tmaps/pix/ura4vuu2.jpg',
+ 'تريتون':'https://space.jpl.nasa.gov/tmaps/pix/nep1vuu2.jpg'
+};
 function addNaturalMoon(parentName,name,desc,radius,orbitalRadius,color,diameter,periodDays,distanceLabel,inclinationDeg=0,retrograde=false){
  const parent=objects.find(o=>o.name===parentName);if(!parent)return;
  const pivot=new THREE.Group();pivot.rotation.z=THREE.MathUtils.degToRad(inclinationDeg);parent.mesh.add(pivot);
  const texture=makeSurfaceTexture(color,name);
- const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,28,20),new THREE.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.035,roughness:.96}));
+ const material=new THREE.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.035,roughness:.96});
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,28,20),material);
  mesh.position.set(orbitalRadius,0,0);pivot.add(mesh);
  moonOrbits.push({pivot,speed:.42*(27.3/periodDays),retrograde});
  const points=[];for(let j=0;j<=96;j++){const angle=j/96*Math.PI*2;points.push(new THREE.Vector3(Math.cos(angle)*orbitalRadius,0,Math.sin(angle)*orbitalRadius))}
  const orbitLine=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x8da9cc,transparent:true,opacity:.3}));
  const orbitGuide=new THREE.Group();orbitGuide.rotation.z=THREE.MathUtils.degToRad(inclinationDeg);orbitGuide.add(orbitLine);parent.mesh.add(orbitGuide);orbitLines.push(orbitLine);
- objects.push({name,desc,mesh,r:radius,orbit:0,diam:diameter,periodDays,au:'',isMoon:true,distanceLabel,parentName,inclinationDeg,retrograde});
+ objects.push({name,desc,mesh,material,fallbackTexture:texture,realTextureLoaded:false,realTextureLoading:false,realTextureUrl:naturalMoonTextureUrls[name]||null,r:radius,orbit:0,diam:diameter,periodDays,au:'',isMoon:true,distanceLabel,parentName,inclinationDeg,retrograde});
 }
 addNaturalMoon('المشتري','آيو','قمر المشتري البركاني؛ سطحه نشط وتغطيه سهول كبريتية.',.48,10,0xd5a34f,'3,643 كم',1.769,'متوسط البعد عن المشتري: 421,700 كم');
 addNaturalMoon('المشتري','أوروبا','قمر جليدي يُعتقد أن محيطاً مالحاً يوجد تحت قشرته.',.42,14,0xcbbda5,'3,122 كم',3.551,'متوسط البعد عن المشتري: 671,100 كم');
@@ -276,7 +290,23 @@ document.querySelector('#surfaceMode').onclick=()=>{
  document.querySelector('#surfaceMode').textContent=surfaceMode?'إنهاء مسح السطح':'استكشاف السطح';
  if(surfaceMode){focusNear();updateSurfaceReadout()}
 };
-function select(i){selected=i;const o=objects[i];document.querySelectorAll('.planet').forEach((b,j)=>b.classList.toggle('active',j===i));document.querySelector('#objectName').textContent=o.name;document.querySelector('#objectDesc').textContent=o.desc;document.querySelector('#distance').textContent=o.distanceLabel||(o.orbit?'المسافة المتوسطة: '+o.au+' وحدة فلكية':'الموقع: المركز');document.querySelector('#diameter').textContent='القطر: '+(o.diam||'—');document.querySelector('#period').textContent=o.isMoon?'الدورة المدارية: '+o.periodDays+' يوم'+(o.parentName?' حول '+o.parentName:'')+(o.inclinationDeg!==undefined?' • الميل: '+o.inclinationDeg+'°':'')+(o.retrograde?' • حركة عكسية':''):o.periodDays&&o.periodDays!=='—'?'السنة: '+o.periodDays+' يوم':'نجم';focus()}
+function loadNaturalMoonTexture(o){
+ if(!o||!o.realTextureUrl||o.realTextureLoaded||o.realTextureLoading)return;
+ o.realTextureLoading=true;
+ textureLoader.load(o.realTextureUrl,loaded=>{
+  loaded.colorSpace=THREE.SRGBColorSpace;
+  loaded.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  o.material.map=loaded;
+  o.material.bumpMap=null;
+  o.material.needsUpdate=true;
+  o.realTextureLoaded=true;o.realTextureLoading=false;
+  if(o.fallbackTexture){o.fallbackTexture.dispose();o.fallbackTexture=null;}
+ },undefined,error=>{
+  o.realTextureLoading=false;
+  console.warn('تعذر تحميل خريطة القمر الأصلية؛ ستبقى الخامة الاحتياطية.',o.name,error);
+ });
+}
+function select(i){selected=i;const o=objects[i];loadNaturalMoonTexture(o);document.querySelectorAll('.planet').forEach((b,j)=>b.classList.toggle('active',j===i));document.querySelector('#objectName').textContent=o.name;document.querySelector('#objectDesc').textContent=o.desc;document.querySelector('#distance').textContent=o.distanceLabel||(o.orbit?'المسافة المتوسطة: '+o.au+' وحدة فلكية':'الموقع: المركز');document.querySelector('#diameter').textContent='القطر: '+(o.diam||'—');document.querySelector('#period').textContent=o.isMoon?'الدورة المدارية: '+o.periodDays+' يوم'+(o.parentName?' حول '+o.parentName:'')+(o.inclinationDeg!==undefined?' • الميل: '+o.inclinationDeg+'°':'')+(o.retrograde?' • حركة عكسية':''):o.periodDays&&o.periodDays!=='—'?'السنة: '+o.periodDays+' يوم':'نجم';focus()}
 function focus(){const o=objects[selected],pos=new THREE.Vector3();o.mesh.getWorldPosition(pos);trackingObject=o;document.querySelector("#follow").textContent="إيقاف متابعة الجسم";target.copy(pos);const dist=o.isMoon?Math.max(o.r*4,4.5):Math.max(o.r*4,22);cameraGoal.copy(pos).add(new THREE.Vector3(dist*.9,dist*.55,dist*1.5))}
 function focusNear(){const o=objects[selected],pos=new THREE.Vector3();o.mesh.getWorldPosition(pos);trackingObject=o;document.querySelector("#follow").textContent="إيقاف متابعة الجسم";target.copy(pos);const dist=o.isMoon?Math.max(o.r*2.5,2.2):Math.max(o.r*2.15,5.5);cameraGoal.copy(pos).add(new THREE.Vector3(dist*.72,dist*.34,dist*.9))}
 function zoomCamera(factor){const offset=cameraGoal.clone().sub(target);const distance=THREE.MathUtils.clamp(offset.length()*factor,1.1,1400);if(offset.length()<.001)offset.set(0,0,1);cameraGoal.copy(target).add(offset.normalize().multiplyScalar(distance));}
