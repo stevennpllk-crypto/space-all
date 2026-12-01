@@ -6,9 +6,10 @@ module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
-  const date = String(req.query.date || '');
+  const requestUrl = new URL(req.url || '/', 'https://' + (req.headers.host || 'jassim-cosmos.vercel.app'));
+  const date = String((req.query && req.query.date) || requestUrl.searchParams.get('date') || '');
   if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
-    return res.status(400).json({ error: 'Use date=YYYY-MM-DD' });
+    return res.status(400).json({ error: 'Use date=YYYY-MM-DD', received: date });
   }
   const next = new Date(date + 'T00:00:00Z');
   if (Number.isNaN(next.getTime())) return res.status(400).json({ error: 'Invalid date' });
@@ -32,17 +33,13 @@ module.exports = async (req, res) => {
       const block = String(payload.result || '').split('$$SOE')[1]?.split('$$EOE')[0] || '';
       const vectorLine = block.split(/\\r?\\n/).find(line => /\\bX\\s*=/.test(line));
       const match = vectorLine && vectorLine.match(/X\\s*=\\s*([+\\-\\d.Ee]+)\\s+Y\\s*=\\s*([+\\-\\d.Ee]+)\\s+Z\\s*=\\s*([+\\-\\d.Ee]+)/);
-      if (!match) throw new Error('Could not parse JPL vector for ' + name);
+      if (!match) throw new Error('Could not parse JPL vector for ' + name + ': ' + block.slice(0, 180));
       return [name, { x: Number(match[1]), y: Number(match[2]), z: Number(match[3]) }];
     }));
     return res.status(200).json({
-      source: 'NASA/JPL Horizons',
-      center: 'Sun (500@10)',
-      referencePlane: 'ECLIPTIC',
-      referenceSystem: 'J2000',
-      units: 'AU',
-      epoch: date + 'T00:00:00',
-      vectors: Object.fromEntries(entries)
+      source: 'NASA/JPL Horizons', center: 'Sun (500@10)',
+      referencePlane: 'ECLIPTIC', referenceSystem: 'J2000',
+      units: 'AU', epoch: date + 'T00:00:00', vectors: Object.fromEntries(entries)
     });
   } catch (error) {
     return res.status(502).json({ error: 'JPL ephemeris request failed', detail: String(error.message || error) });
