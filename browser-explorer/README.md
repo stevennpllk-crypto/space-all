@@ -6,6 +6,7 @@ An isolated browser-based 3D Solar System exploration prototype, developed on th
 Open `index.html` through a local static server. The Three.js ES module is loaded from jsDelivr, so an internet connection is required.
 
 ## Controls
+- Use the Arabic search field above the celestial-body list to filter planets and moons by name; selecting a result focuses the corresponding body.
 - Drag on the scene to rotate the view; click/tap a planet or the Sun to select and focus it.
 - Mouse wheel or the on-screen + / − buttons to zoom with bounded camera distance.
 - Toggle orbital guide lines from the information panel; drag rotation starts from the current camera angle without a sudden jump.
