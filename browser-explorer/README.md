@@ -45,3 +45,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - Added Arabic descriptions, approximate diameters, orbital periods, mean parent-planet distances, and orbital guide rings for each.
 - Moon orbital animation now uses each moon's orbital period relative to Earth's Moon, and responds to the global orbit-speed control.
 - Orbital guides and satellite paths support inclination; Triton's orbit is modeled as retrograde relative to Neptune's rotation direction.
+- Rendering now detects low-memory / lower-core devices when browser hardware hints are available, reducing default pixel ratio, disabling antialiasing, and lowering star count to improve mobile performance.
+- Close-up camera clipping and zoom limits are adjusted to allow closer inspection of small moons; selected moon details now show parent planet, modeled inclination, and retrograde direction when applicable.
