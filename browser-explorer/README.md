@@ -43,3 +43,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - Each added moon has an illustrative orbital guide, Arabic label, approximate diameter, orbital period, and mean distance from its parent planet.
 - Seven additional selectable moons added for Uranus and Neptune: Miranda, Ariel, Umbriel, Titania, Oberon, Triton, and Proteus (five Uranian moons and two Neptunian moons).
 - Added Arabic descriptions, approximate diameters, orbital periods, mean parent-planet distances, and orbital guide rings for each.
+- Moon orbital animation now uses each moon's orbital period relative to Earth's Moon, and responds to the global orbit-speed control.
+- Orbital guides and satellite paths support inclination; Triton's orbit is modeled as retrograde relative to Neptune's rotation direction.
