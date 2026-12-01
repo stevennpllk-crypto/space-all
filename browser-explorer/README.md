@@ -7,10 +7,11 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 
 ## Controls
 - Drag on the scene to rotate the view; click/tap a planet or the Sun to select and focus it.
-- Mouse wheel to zoom.
+- Mouse wheel or the on-screen + / − buttons to zoom with bounded camera distance.
+- Toggle orbital guide lines from the information panel; drag rotation starts from the current camera angle without a sudden jump.
 - Desktop: WASD to fly, Q/E for vertical movement, Shift to move faster.
-- Mobile: use the on-screen directional and vertical movement buttons; drag the scene to rotate the view.
-- Pause or accelerate orbital animation.
+- Mobile: use the on-screen + / − zoom buttons and directional/vertical movement controls; drag the scene to rotate the view.
+- Pause or accelerate orbital animation; toggle the visibility of all planetary orbit guides.
 - Cycle rendering quality between economical, balanced, and high settings to trade visual sharpness for device performance.
 
 ## Scene elements
@@ -19,6 +20,8 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 - Saturn's ring and a simplified Earth-Moon system; the Moon moves around Earth.
 - An instanced asteroid belt between Mars and Jupiter.
 - Procedural star field and selectable celestial bodies.
+- Educational planet facts: mean Sun distance in astronomical units (AU), approximate diameter, and orbital period in Earth days.
+- Clicks on nested visual layers (such as Earth's cloud shell) select the owning planet.
 
 ## Deployment
 
@@ -30,3 +33,24 @@ A configured workflow does not by itself confirm that a Pages deployment has suc
 
 ## Current limitations
 This is an interactive educational prototype, not a scientific ephemeris or a 1:1 scale model. Planet sizes and distances are compressed for navigation. Surface maps are procedural visual approximations, not NASA imagery or geologically accurate global maps. Orbital paths and the asteroid belt are illustrative, and the Moon's orbit is simplified. There is no surface landing, and physical-device or cross-browser testing has not yet been verified.
+
+### أسماء الأجرام
+- إضافة تسميات عربية فوق الشمس والكواكب داخل المشهد ثلاثي الأبعاد.
+- زر لإظهار أسماء الأجرام أو إخفائها لتقليل ازدحام المشهد عند الحاجة.
+- التسميات جزء من المشهد وتتبع الأجرام أثناء الحركة والدوران.
+- The Moon is independently selectable from the object list and scene; its panel shows its approximate diameter, orbital period, and mean distance from Earth.
+- Seven independently selectable moons added around Jupiter and Saturn: Io, Europa, Ganymede, Callisto, Titan, Enceladus, and Rhea.
+- Each added moon has an illustrative orbital guide, Arabic label, approximate diameter, orbital period, and mean distance from its parent planet.
+- Seven additional selectable moons added for Uranus and Neptune: Miranda, Ariel, Umbriel, Titania, Oberon, Triton, and Proteus (five Uranian moons and two Neptunian moons).
+- Added Arabic descriptions, approximate diameters, orbital periods, mean parent-planet distances, and orbital guide rings for each.
+- Moon orbital animation now uses each moon's orbital period relative to Earth's Moon, and responds to the global orbit-speed control.
+- Orbital guides and satellite paths support inclination; Triton's orbit is modeled as retrograde relative to Neptune's rotation direction.
+- Rendering now detects low-memory / lower-core devices when browser hardware hints are available, reducing default pixel ratio, disabling antialiasing, and lowering star count to improve mobile performance.
+- Close-up camera clipping and zoom limits are adjusted to allow closer inspection of small moons; selected moon details now show parent planet, modeled inclination, and retrograde direction when applicable.
+- Added an interactive Earth–Moon eclipse teaching mode. It displays the Sun–Earth axis, illustrative lunar shadow geometry, and a live alignment status distinguishing a possible solar-eclipse alignment, possible lunar-eclipse alignment, and non-alignment.
+- The eclipse visualization is an educational geometric indicator, not a precision eclipse predictor or a physically scaled shadow simulation.
+- Added a live lunar-phase teaching panel with an estimated illuminated fraction and phase labels (new moon, waxing/waning crescent, first/last quarter, waxing/waning gibbous, and full moon), calculated from the current Sun–Earth–Moon geometry.
+- Lunar phase readout is an educational visualization; orbital distances, inclinations, and time scaling in this scene are simplified and are not intended for precision ephemeris calculations.
+- Added a surface-survey mode for rocky planets (Mercury, Venus, Earth, and Mars). It moves the camera to a close inspection view and reports approximate latitude/longitude based on the current viewing direction. Gas and ice giants are intentionally excluded from this landing-style surface mode.
+- Surface coordinates are camera-direction estimates in the simplified scene, not geographic navigation or scientifically registered terrain coordinates.
+- The surface survey readout also shows an estimated camera altitude above the simplified sphere surface, in scene units; it is not a real-world altitude measurement.
