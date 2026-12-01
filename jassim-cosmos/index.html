@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#030713"><meta name="description" content="JASSIM COSMOS — مرصد فضائي تفاعلي ثلاثي الأبعاد">
+<meta name="theme-color" content="#030713"><meta name="description" content="JASSIM COSMOS — مرصد فضائي تفاعلي ثلاثي الأبعاد بجودة تكيفية عالية تصل إلى 8K على الأجهزة الداعمة">
 <title>JASSIM COSMOS | مرصد الكون</title>
 <style>
 :root{color-scheme:dark;--cyan:#76e6ff;--glass:#071323b8;--line:#7fcfff38}
@@ -32,7 +32,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <div class="hud">
  <div class="topbar">
   <div><div class="brand">JASSIM <b>COSMOS</b></div><div class="sub">EXPLORE THE UNIVERSE</div></div>
-  <div class="actions"><button class="btn" id="reset">عرض النظام</button><button class="btn primary" id="tour">جولة تلقائية</button><button class="btn" id="fullscreen">ملء الشاشة</button></div>
+  <div class="actions"><button class="btn" id="reset">عرض النظام</button><button class="btn primary" id="tour">جولة تلقائية</button><button class="btn" id="quality" title="دقة الرسم التكيفية">جودة تلقائية</button><button class="btn" id="fullscreen">ملء الشاشة</button></div>
  </div>
  <div class="centerlabel"><strong id="name">النظام الشمسي</strong><span id="hint">استكشف الكواكب • اسحب للدوران وقرّب بإصبعين</span></div>
  <div class="bottom"><div class="hint">اختر كوكباً من الشريط أو المسه مباشرة</div><nav class="rail" id="rail" aria-label="الكواكب"></nav></div>
@@ -55,9 +55,9 @@ const bodies=[
 const root=document.querySelector('#scene'),nameLabel=document.querySelector('#name'),hintLabel=document.querySelector('#hint'),tourButton=document.querySelector('#tour');
 if(!root||!nameLabel||!tourButton)throw new Error('Missing required UI elements');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power',alpha:false});}
+try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',alpha:false});}
 catch(e){root.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#dcecff">تعذر تشغيل WebGL. تحقق من دعم المتصفح لتسريع الرسوميات.</div>';throw e;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
+const memoryGB=navigator.deviceMemory||4;const isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);const qualityCap=memoryGB>=8?2.5:memoryGB>=6?2.0:memoryGB>=4?1.5:1.2;let renderScale=1;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x020611);scene.fog=new THREE.FogExp2(0x020611,.0017);
 const camera=new THREE.PerspectiveCamera(48,1,.1,700);camera.position.set(12,34,76);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=2.3;controls.maxDistance=150;controls.rotateSpeed=.65;controls.zoomSpeed=.85;controls.target.set(13,0,0);
@@ -88,13 +88,13 @@ function glowTexture(){const c=document.createElement('canvas');c.width=c.height
 const glowMat=new THREE.SpriteMaterial({map:glowTexture(),color:0xffb45b,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
 const glow=new THREE.Sprite(glowMat);glow.scale.set(13,13,1);glow.position.set(0,0,0);scene.add(glow);
 const starPositions=[],starColors=[];const rand=seeded(8128);
-for(let i=0;i<3000;i++){const radius=75+rand()*210,theta=rand()*Math.PI*2,phi=Math.acos(2*rand()-1);starPositions.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta));const v=.55+rand()*.45;starColors.push(v*.72,v*.84,v);}
+for(let i=0;i<(memoryGB>=8&&!isMobile?12000:memoryGB>=4?6000:3000);i++){const radius=75+rand()*210,theta=rand()*Math.PI*2,phi=Math.acos(2*rand()-1);starPositions.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta));const v=.55+rand()*.45;starColors.push(v*.72,v*.84,v);}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({size:.23,vertexColors:true,sizeAttenuation:true,transparent:true,opacity:.92}));scene.add(stars);
 const objects={},extras=[],orbitLines=[];let earthMoonOrbit=null;
 for(const b of bodies){
  const map=makeTexture(b.kind,b.color);
  const material=b.kind==='sun'?new THREE.MeshBasicMaterial({map,color:0xffffff}):new THREE.MeshStandardMaterial({map,roughness:b.kind==='ice'?.48:.92,metalness:0});
- const mesh=new THREE.Mesh(new THREE.SphereGeometry(b.r,48,32),material);mesh.position.set(b.d,0,0);mesh.userData.bodyId=b.id;scene.add(mesh);objects[b.id]=mesh;
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(b.r,64,48),material);mesh.position.set(b.d,0,0);mesh.userData.bodyId=b.id;scene.add(mesh);objects[b.id]=mesh;
  if(b.d>0){const orbit=new THREE.Mesh(new THREE.RingGeometry(b.d-.009,b.d+.009,160),new THREE.MeshBasicMaterial({color:0x536987,side:THREE.DoubleSide,transparent:true,opacity:.32}));orbit.rotation.x=-Math.PI/2;scene.add(orbit);orbitLines.push(orbit);}
  if(b.id==='saturn'||b.id==='uranus'){
   const ring=new THREE.Mesh(new THREE.RingGeometry(b.r*1.35,b.r*(b.id==='saturn'?2.05:1.72),96),new THREE.MeshStandardMaterial({color:b.id==='saturn'?0xc9b58a:0x8ccbd0,side:THREE.DoubleSide,transparent:true,opacity:.68,roughness:1}));ring.rotation.x=b.id==='saturn'?1.34:1.48;mesh.add(ring);
@@ -103,7 +103,7 @@ for(const b of bodies){
   const cloudCanvas=document.createElement('canvas');cloudCanvas.width=512;cloudCanvas.height=256;const cx=cloudCanvas.getContext('2d'),rr=seeded(404);
   for(let i=0;i<65;i++){cx.fillStyle='rgba(255,255,255,'+(.035+rr()*.10)+')';cx.beginPath();cx.ellipse(rr()*512,rr()*256,7+rr()*22,4+rr()*10,rr()*3,0,Math.PI*2);cx.fill();}
   const cloudMap=new THREE.CanvasTexture(cloudCanvas);cloudMap.colorSpace=THREE.SRGBColorSpace;
-  const cloud=new THREE.Mesh(new THREE.SphereGeometry(b.r*1.012,40,28),new THREE.MeshStandardMaterial({map:cloudMap,transparent:true,opacity:.52,depthWrite:false}));mesh.add(cloud);extras.push(cloud);
+  const cloud=new THREE.Mesh(new THREE.SphereGeometry(b.r*1.012,56,40),new THREE.MeshStandardMaterial({map:cloudMap,transparent:true,opacity:.52,depthWrite:false}));mesh.add(cloud);extras.push(cloud);
   const moonOrbit=new THREE.Mesh(new THREE.RingGeometry(1.25,1.27,96),new THREE.MeshBasicMaterial({color:0x6c849e,side:THREE.DoubleSide,transparent:true,opacity:.35}));moonOrbit.rotation.x=-Math.PI/2;mesh.add(moonOrbit);earthMoonOrbit=moonOrbit;
   const moon=new THREE.Mesh(new THREE.SphereGeometry(.16,24,16),new THREE.MeshStandardMaterial({color:0xb9bdc5,roughness:1}));moon.position.set(1.8,0,0);mesh.add(moon);extras.push(moon);
  }
@@ -116,12 +116,23 @@ const rail=document.querySelector('#rail');
 for(const b of bodies){const button=document.createElement('button');button.type='button';button.className='chip';button.dataset.id=b.id;button.textContent=b.name;button.addEventListener('click',()=>{stopTour();focus(b.id)});rail.appendChild(button);}
 function stopTour(){if(tourTimer!==null)clearInterval(tourTimer);tourTimer=null;tourButton.textContent='جولة تلقائية';}
 tourButton.addEventListener('click',()=>{if(tourTimer!==null){stopTour();return;}let i=Math.max(0,bodies.findIndex(b=>b.id===selected));if(selected==='overview')i=0;tourButton.textContent='إيقاف الجولة';focus(bodies[i].id);tourTimer=setInterval(()=>{i=(i+1)%bodies.length;focus(bodies[i].id)},4200);});
+document.querySelector('#quality')?.addEventListener('click',()=>{const q=document.querySelector('#quality');q.textContent='مقياس الرسم: '+Math.round(renderScale*100)+'%';setTimeout(()=>{q.textContent='جودة تلقائية';},2600);});
 document.querySelector('#reset')?.addEventListener('click',()=>{stopTour();overview();});
 document.querySelector('#fullscreen')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){console.warn('Fullscreen unavailable',e);}});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let downX=0,downY=0;
 renderer.domElement.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;});
 renderer.domElement.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-downX,e.clientY-downY)>9)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(objects),false);if(hits.length){const id=hits[0].object.userData.bodyId;if(id){stopTour();focus(id);}}});
-function resize(){const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);if(selected==='overview')overview();}
+function resize(){
+ const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ // Adaptive rendering: up to 8K-class output on capable desktops, bounded on phones.
+ const maxPixels=memoryGB>=8&&!isMobile?33177600:memoryGB>=6?16777216:8294400;
+ const dimensionCap=memoryGB>=8&&!isMobile?7680:4096;
+ const scaleByPixels=Math.sqrt(maxPixels/(w*h));
+ renderScale=Math.max(.75,Math.min(window.devicePixelRatio||1,qualityCap,dimensionCap/Math.max(w,h),scaleByPixels));
+ renderer.setPixelRatio(renderScale);renderer.setSize(w,h,false);
+ if(selected==='overview')overview();
+}
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(root);else window.addEventListener('resize',resize,{passive:true});resize();overview();
 renderer.setAnimationLoop(time=>{if(document.hidden)return;for(const b of bodies.slice(1)){const mesh=objects[b.id];mesh.position.z=Math.sin(time*.00008+b.d)*.12;mesh.rotation.y+=.0012;}objects.sun.rotation.y+=.00035;for(const x of extras)x.rotation.y+=.0005;stars.rotation.y+=.000006;glow.material.opacity=.88+Math.sin(time*.001)*.08;controls.update();renderer.render(scene,camera);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderer.render(scene,camera);});
