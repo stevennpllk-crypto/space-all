@@ -17,7 +17,8 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 
 ## Scene elements
 - Sun and eight planets with illustrative orbital paths.
-- Procedurally generated canvas surface maps: terrestrial mottling, Earth-like ocean/land patches, and atmospheric banding for giant planets.
+- Procedural multi-frequency surface fields add broad and fine-scale color variation: ocean/land regions and polar caps on Earth, banded atmospheres on giant planets, and mottled rocky or icy terrain. These are deterministic visual approximations rather than measured planetary maps.
+- Earth cloud cover uses soft, elongated translucent wisps instead of isolated opaque-looking spots.
 - Saturn's ring and a simplified Earth-Moon system; the Moon moves around Earth.
 - An instanced asteroid belt between Mars and Jupiter.
 - Procedural star field and selectable celestial bodies.
@@ -55,3 +56,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - Added a surface-survey mode for rocky planets (Mercury, Venus, Earth, and Mars). It moves the camera to a close inspection view and reports approximate latitude/longitude based on the current viewing direction. Gas and ice giants are intentionally excluded from this landing-style surface mode.
 - Surface coordinates are camera-direction estimates in the simplified scene, not geographic navigation or scientifically registered terrain coordinates.
 - The surface survey readout also shows an estimated camera altitude above the simplified sphere surface, in scene units; it is not a real-world altitude measurement.
+
+- Improved procedural surface rendering with deterministic multi-frequency patterns for Earth-like continents and oceans, polar regions, gas-giant bands, and rocky/icy terrain; refined Earth's cloud layer into softer elongated streaks. This adds visual texture without downloading large image assets. These maps remain illustrative and are not scientific basemaps.
