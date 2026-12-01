@@ -48,6 +48,32 @@ function makeSurfaceTexture(hex,kind){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
  const ctx=canvas.getContext('2d'),base='#'+hex.toString(16).padStart(6,'0');
  ctx.fillStyle=base;ctx.fillRect(0,0,512,256);
+ // Deterministic multi-frequency surface fields add broad terrain variation without image downloads.
+ const pixels=ctx.createImageData(512,256);
+ const wave=(x,y,a,b)=>Math.sin(x*a+y*b)*Math.cos(y*(a*.73)-x*(b*.61));
+ for(let py=0;py<256;py++)for(let px=0;px<512;px++){
+  const u=px/512,v=py/256;
+  const broad=wave(u,v,8.7,5.1),mid=wave(u,v,23.4,17.8)*.38,detail=wave(u,v,61.2,47.3)*.14;
+  const n=broad+mid+detail,idx=(py*512+px)*4;
+  let cr=130,cg=112,cb=91;
+  if(kind==='الأرض'){
+   const land=n>.12;
+   if(land){const h=Math.max(0,Math.min(1,(n-.12)/1.05));cr=78+h*76;cg=105+h*55;cb=58+h*28;}
+   else{const depth=Math.max(0,Math.min(1,(-n+.12)/1.2));cr=18+depth*10;cg=65+depth*35;cb=125+depth*72;}
+   const polar=Math.abs(v-.5)>.39;if(polar&&n<.65){cr=190;cg=207;cb=213;}
+  }else if(['المشتري','زحل','أورانوس','نبتون','الزهرة'].includes(kind)){
+   const band=Math.sin(v*256+(broad+mid)*5);
+   const variation=band*15+n*8;
+   const baseColor=kind==='المشتري'?[190,145,108]:kind==='زحل'?[196,174,130]:kind==='أورانوس'?[105,185,190]:kind==='نبتون'?[47,82,190]:[190,143,91];
+   cr=baseColor[0]+variation;cg=baseColor[1]+variation;cb=baseColor[2]+variation;
+  }else{
+   const variation=n*24;
+   const baseColor=kind==='القمر'?[142,139,132]:kind==='المريخ'?[164,91,64]:kind==='عطارد'?[126,119,111]:[140,125,106];
+   cr=baseColor[0]+variation;cg=baseColor[1]+variation;cb=baseColor[2]+variation;
+  }
+  pixels.data[idx]=Math.max(0,Math.min(255,cr));pixels.data[idx+1]=Math.max(0,Math.min(255,cg));pixels.data[idx+2]=Math.max(0,Math.min(255,cb));pixels.data[idx+3]=255;
+ }
+ ctx.putImageData(pixels,0,0);
  let seed=kind.split('').reduce((a,c)=>a+c.charCodeAt(0),hex>>>0);
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  if(kind==='الأرض'){
@@ -76,7 +102,7 @@ const data=[
 ];
 const auValues=['0.39','0.72','1.00','1.52','5.20','9.58','19.2','30.1'];const objects=[{name:'الشمس',desc:'مركز النظام الشمسي ونجمنا الأقرب.',mesh:sun,r:12,orbit:0,diam:'1,392,700 كم',periodDays:'—',au:'0'}];
 const planetMeshes=[],moonOrbits=[],cloudLayers=[],orbitLines=[];let moonMesh=null;
-function makeCloudTexture(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,512,256);let seed=73421;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<210;i++){const px=rnd()*512,py=rnd()*256,rx=4+rnd()*25,ry=2+rnd()*8;x.fillStyle='rgba(255,255,255,'+(.12+rnd()*.38)+')';x.beginPath();x.ellipse(px,py,rx,ry,rnd()*.5,0,Math.PI*2);x.fill()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function makeCloudTexture(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,512,256);let seed=73421;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<125;i++){const px=rnd()*512,py=rnd()*256,rx=10+rnd()*38,ry=2+rnd()*6;x.save();x.translate(px,py);x.rotate((rnd()-.5)*.45);const g=x.createLinearGradient(-rx,0,rx,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.35,'rgba(255,255,255,'+(.12+rnd()*.22)+')');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.ellipse(0,0,rx,ry,0,0,Math.PI*2);x.fill();x.restore()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const earthCloudTexture=makeCloudTexture();
 data.forEach((d,i)=>{const [name,desc,orbit,r,color,period,diam]=d;const pivot=new THREE.Group();scene.add(pivot);const surfaceTexture=makeSurfaceTexture(color,name);const mesh=new THREE.Mesh(makePlanetGeometry(r,name),new THREE.MeshStandardMaterial({map:surfaceTexture,bumpMap:surfaceTexture,bumpScale:['عطارد','الأرض','المريخ'].includes(name)?.11:.045,roughness:.92,metalness:.01}));mesh.position.x=orbit;pivot.add(mesh);if(name==='الأرض'){const clouds=new THREE.Mesh(new THREE.SphereGeometry(r*1.018,48,32),new THREE.MeshStandardMaterial({map:earthCloudTexture,transparent:true,opacity:.48,depthWrite:false,roughness:1}));mesh.add(clouds);cloudLayers.push(clouds)}if(name==='الأرض'||name==='الزهرة'){const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(r*1.045,40,28),new THREE.MeshBasicMaterial({color:name==='الأرض'?0x62baff:0xe8b77b,transparent:true,opacity:name==='الأرض'?.105:.075,side:THREE.BackSide,depthWrite:false}));mesh.add(atmosphere)}const ringPts=[];for(let j=0;j<=256;j++){const a=j/256*Math.PI*2;ringPts.push(new THREE.Vector3(Math.cos(a)*orbit,0,Math.sin(a)*orbit))}const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts),new THREE.LineBasicMaterial({color:0x526783,transparent:true,opacity:.34}));scene.add(line);orbitLines.push(line);if(name==='زحل'){const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*2.25,96),new THREE.MeshBasicMaterial({color:0xc9b58c,side:THREE.DoubleSide,transparent:true,opacity:.72}));ring.rotation.x=Math.PI/2.35;mesh.add(ring)}if(name==='الأرض'){const moonPivot=new THREE.Group();mesh.add(moonPivot);const moonTexture=makeSurfaceTexture(0xaaa99f,'القمر');const moon=new THREE.Mesh(new THREE.SphereGeometry(.62,32,24),new THREE.MeshStandardMaterial({map:moonTexture,bumpMap:moonTexture,bumpScale:.08,roughness:1}));moon.position.set(4.2,0,0);moonPivot.add(moon);moonPivot.rotation.z=THREE.MathUtils.degToRad(5.14);moonMesh=moon;moonOrbits.push({pivot:moonPivot,speed:.42,retrograde:false})}objects.push({name,desc,mesh,r,orbit,period,diam,pivot,au:auValues[i],periodDays:period});planetMeshes.push({mesh,pivot,orbit,period,index:i+1})});
 objects.push({name:'القمر',desc:'القمر الطبيعي للأرض؛ يدور حولها ويُظهر لنا أطواراً مختلفة خلال الشهر.',mesh:moonMesh,r:.62,orbit:0,diam:'3,474 كم',periodDays:27.3,au:'',isMoon:true,distanceLabel:'متوسط البعد عن الأرض: 384,400 كم'});
