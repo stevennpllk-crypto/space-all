@@ -15,7 +15,8 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 
 ## Scene elements
 - Sun and eight planets with illustrative orbital paths.
-- Saturn's ring and a simplified Earth-Moon system; the Moon now moves around Earth.
+- Procedurally generated canvas surface maps: terrestrial mottling, Earth-like ocean/land patches, and atmospheric banding for giant planets.
+- Saturn's ring and a simplified Earth-Moon system; the Moon moves around Earth.
 - An instanced asteroid belt between Mars and Jupiter.
 - Procedural star field and selectable celestial bodies.
 
@@ -23,4 +24,4 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 The GitHub Actions workflow is configured to deploy the `browser-explorer/` folder to GitHub Pages when changes are pushed to this branch. Enable Pages with **Build and deployment → GitHub Actions** if it is not already enabled. A configured workflow does not by itself confirm that a Pages deployment has succeeded.
 
 ## Current limitations
-This is an interactive educational prototype, not a scientific ephemeris or a 1:1 scale model. Planet sizes and distances are compressed for navigation. Planet surfaces currently use procedural flat colors rather than detailed image textures; orbital paths and the asteroid belt are illustrative. The Moon's orbit is simplified. There is no surface landing, and physical-device or cross-browser testing has not yet been verified.
+This is an interactive educational prototype, not a scientific ephemeris or a 1:1 scale model. Planet sizes and distances are compressed for navigation. Surface maps are procedural visual approximations, not NASA imagery or geologically accurate global maps. Orbital paths and the asteroid belt are illustrative, and the Moon's orbit is simplified. There is no surface landing, and physical-device or cross-browser testing has not yet been verified.
