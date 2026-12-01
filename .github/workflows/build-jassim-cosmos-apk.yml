@@ -1,4 +1,4 @@
-name: Build JASSIM COSMOS Android test APK
+name: Build and test JASSIM COSMOS Android
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-emulator-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,10 +38,42 @@ jobs:
           unzip -l "$APK" | grep -q 'classes.dex'
           sha256sum "$APK"
 
+      - name: Boot Android emulator and test APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: |
+            set -euxo pipefail
+            APK="jassim-cosmos/android-wrapper/app/build/outputs/apk/debug/app-debug.apk"
+            mkdir -p emulator-test-results
+            adb install -r "$APK"
+            adb shell am force-stop io.jassim.cosmos.debug || true
+            adb shell am start -W -n io.jassim.cosmos.debug/io.jassim.cosmos.MainActivity
+            sleep 50
+            adb exec-out screencap -p > emulator-test-results/jassim-cosmos-screen.png
+            adb logcat -d -s JASSIM_COSMOS:D AndroidRuntime:E chromium:E > emulator-test-results/logcat.txt
+            adb shell dumpsys activity activities > emulator-test-results/activities.txt
+            grep -q "Page loaded: https://jassim-cosmos.vercel.app" emulator-test-results/logcat.txt
+            ! grep -q "FATAL EXCEPTION" emulator-test-results/logcat.txt
+
+      - name: Upload emulator test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jassim-cosmos-android-emulator-test
+          path: emulator-test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: jassim-cosmos-spawndroid-test-apk
+          name: jassim-cosmos-android-0.2.0-debug
           path: jassim-cosmos/android-wrapper/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
