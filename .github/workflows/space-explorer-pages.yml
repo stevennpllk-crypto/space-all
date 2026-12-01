@@ -1,7 +1,7 @@
 name: Deploy JASSIM Space Explorer
 on:
   push:
-    branches: [jassim-space-explorer-web]
+    branches: [main]
     paths:
       - 'browser-explorer/**'
       - '.github/workflows/space-explorer-pages.yml'
