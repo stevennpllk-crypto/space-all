@@ -21,6 +21,8 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 - Procedural star field and selectable celestial bodies.
 
 ## Deployment
+
+Latest deployment trigger: the browser explorer branch includes the GitHub Pages workflow. A push touching this folder starts the deployment workflow automatically.
 The GitHub Actions workflow is configured to deploy the `browser-explorer/` folder to GitHub Pages when changes are pushed to this branch. Enable Pages with **Build and deployment → GitHub Actions** if it is not already enabled. A configured workflow does not by itself confirm that a Pages deployment has succeeded.
 
 ## Current limitations
