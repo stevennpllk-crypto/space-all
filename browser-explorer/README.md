@@ -38,3 +38,4 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - إضافة تسميات عربية فوق الشمس والكواكب داخل المشهد ثلاثي الأبعاد.
 - زر لإظهار أسماء الأجرام أو إخفائها لتقليل ازدحام المشهد عند الحاجة.
 - التسميات جزء من المشهد وتتبع الأجرام أثناء الحركة والدوران.
+- The Moon is independently selectable from the object list and scene; its panel shows its approximate diameter, orbital period, and mean distance from Earth.
