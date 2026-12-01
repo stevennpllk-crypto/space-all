@@ -51,3 +51,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - The eclipse visualization is an educational geometric indicator, not a precision eclipse predictor or a physically scaled shadow simulation.
 - Added a live lunar-phase teaching panel with an estimated illuminated fraction and phase labels (new moon, waxing/waning crescent, first/last quarter, waxing/waning gibbous, and full moon), calculated from the current Sun–Earth–Moon geometry.
 - Lunar phase readout is an educational visualization; orbital distances, inclinations, and time scaling in this scene are simplified and are not intended for precision ephemeris calculations.
+- Added a surface-survey mode for rocky planets (Mercury, Venus, Earth, and Mars). It moves the camera to a close inspection view and reports approximate latitude/longitude based on the current viewing direction. Gas and ice giants are intentionally excluded from this landing-style surface mode.
+- Surface coordinates are camera-direction estimates in the simplified scene, not geographic navigation or scientifically registered terrain coordinates.
