@@ -71,3 +71,12 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 ### Lunar elevation attribution
 
 - Lunar global elevation/displacement map: NASA Scientific Visualization Studio, CGI Moon Kit, based on Lunar Reconnaissance Orbiter Laser Altimeter (LOLA) gridded elevation data. Source: https://svs.gsfc.nasa.gov/4720/ . NASA notes the map is a reduced-resolution global product; scientific applications should use the underlying source data.
+
+
+## Multi-part update: Mars relief, adaptive geometry, and texture status
+
+- Added an optional Mars MOLA topographic-relief toggle. It loads NASA's cylindrical MOLA elevation visualization (1024 × 512) and uses its image luminance as a subtle bump map. This is a visual relief approximation from a color-shaded elevation product, **not** a raw quantitative DEM or true geometric displacement. The original Mars surface texture remains the fallback and can be restored with the toggle.
+- Planet mesh tessellation now adapts to device capability hints: low-power devices use fewer sphere segments; other devices use a denser Mars mesh to make the relief shading smoother.
+- The Moon's high-detail sphere mesh also adapts to low-power device hints, reducing its segment count on constrained hardware.
+- Added a live Arabic texture-download status showing progress and failed texture requests. The scene still starts without waiting for all remote textures, and fallback maps remain available.
+- Mars MOLA source: NASA Scientific Visualization Studio, GMM-3 Mars Gravity Map, cylindrical MOLA elevation visualization: https://svs.gsfc.nasa.gov/4436/ . NASA credits the Scientific Visualization Studio and identifies the map as MOLA elevation with shaded relief. This project uses it only for illustrative bump shading.
