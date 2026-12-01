@@ -53,3 +53,4 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - Lunar phase readout is an educational visualization; orbital distances, inclinations, and time scaling in this scene are simplified and are not intended for precision ephemeris calculations.
 - Added a surface-survey mode for rocky planets (Mercury, Venus, Earth, and Mars). It moves the camera to a close inspection view and reports approximate latitude/longitude based on the current viewing direction. Gas and ice giants are intentionally excluded from this landing-style surface mode.
 - Surface coordinates are camera-direction estimates in the simplified scene, not geographic navigation or scientifically registered terrain coordinates.
+- The surface survey readout also shows an estimated camera altitude above the simplified sphere surface, in scene units; it is not a real-world altitude measurement.
