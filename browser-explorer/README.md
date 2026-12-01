@@ -17,8 +17,9 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 
 ## Scene elements
 - Sun and eight planets with illustrative orbital paths.
-- Procedural multi-frequency surface fields add broad and fine-scale color variation: ocean/land regions and polar caps on Earth, banded atmospheres on giant planets, and mottled rocky or icy terrain. These are deterministic visual approximations rather than measured planetary maps.
-- Earth cloud cover uses soft, elongated translucent wisps instead of isolated opaque-looking spots.
+- Real 2K equirectangular image maps from Solar System Scope are loaded for the Sun, eight planets, and Earth's Moon; procedural maps remain as a fallback if a texture request fails.
+- Earth's cloud layer uses the source cloud-opacity map rather than generated cloud streaks.
+- Planet textures load asynchronously so the scene can appear immediately while image maps download.
 - Saturn's ring and a simplified Earth-Moon system; the Moon moves around Earth.
 - An instanced asteroid belt between Mars and Jupiter.
 - Procedural star field and selectable celestial bodies.
@@ -34,7 +35,7 @@ https://stevennpllk-crypto.github.io/space-all/
 A configured workflow does not by itself confirm that a Pages deployment has succeeded.
 
 ## Current limitations
-This is an interactive educational prototype, not a scientific ephemeris or a 1:1 scale model. Planet sizes and distances are compressed for navigation. Surface maps are procedural visual approximations, not NASA imagery or geologically accurate global maps. Orbital paths and the asteroid belt are illustrative, and the Moon's orbit is simplified. There is no surface landing, and physical-device or cross-browser testing has not yet been verified.
+This is an interactive educational prototype, not a scientific ephemeris or a 1:1 scale model. Planet sizes and distances are compressed for navigation. Most major-body color maps are Solar System Scope image maps based on NASA elevation and spacecraft imagery data (CC BY 4.0); some unmapped regions may be filled with representative terrain, and giant-planet maps are illustrative rather than live atmospheric observations. The app retains procedural fallbacks when remote images fail. Orbital paths and the asteroid belt are illustrative, and the Moon's orbit is simplified. There is no surface landing, and physical-device or cross-browser testing has not yet been verified.
 
 ### أسماء الأجرام
 - إضافة تسميات عربية فوق الشمس والكواكب داخل المشهد ثلاثي الأبعاد.
@@ -58,3 +59,7 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - The surface survey readout also shows an estimated camera altitude above the simplified sphere surface, in scene units; it is not a real-world altitude measurement.
 
 - Improved procedural surface rendering with deterministic multi-frequency patterns for Earth-like continents and oceans, polar regions, gas-giant bands, and rocky/icy terrain; refined Earth's cloud layer into softer elongated streaks. This adds visual texture without downloading large image assets. These maps remain illustrative and are not scientific basemaps.
+
+## Image-map attribution
+
+- Planet and Sun maps, Earth day/cloud maps, and Moon map: Solar System Scope, https://www.solarsystemscope.com/textures/, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). The textures are based on NASA elevation and imagery data. Source notes that some unmapped regions are filled with representative terrain and giant-planet maps are representative. Attribution is also displayed in the app UI.
