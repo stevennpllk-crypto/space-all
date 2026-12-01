@@ -41,3 +41,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - The Moon is independently selectable from the object list and scene; its panel shows its approximate diameter, orbital period, and mean distance from Earth.
 - Seven independently selectable moons added around Jupiter and Saturn: Io, Europa, Ganymede, Callisto, Titan, Enceladus, and Rhea.
 - Each added moon has an illustrative orbital guide, Arabic label, approximate diameter, orbital period, and mean distance from its parent planet.
+- Eight additional selectable moons added for Uranus and Neptune: Miranda, Ariel, Umbriel, Titania, Oberon, Triton, and Proteus (seven named entries; the group includes five Uranian moons and two Neptunian moons).
+- Added Arabic descriptions, approximate diameters, orbital periods, mean parent-planet distances, and orbital guide rings for each.
