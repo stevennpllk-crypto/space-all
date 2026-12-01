@@ -8,9 +8,10 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 ## Controls
 - Drag on the scene to rotate the view; click/tap a planet or the Sun to select and focus it.
 - Mouse wheel or the on-screen + / − buttons to zoom with bounded camera distance.
+- Toggle orbital guide lines from the information panel; drag rotation starts from the current camera angle without a sudden jump.
 - Desktop: WASD to fly, Q/E for vertical movement, Shift to move faster.
 - Mobile: use the on-screen + / − zoom buttons and directional/vertical movement controls; drag the scene to rotate the view.
-- Pause or accelerate orbital animation.
+- Pause or accelerate orbital animation; toggle the visibility of all planetary orbit guides.
 - Cycle rendering quality between economical, balanced, and high settings to trade visual sharpness for device performance.
 
 ## Scene elements
