@@ -14,12 +14,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .brand{font-weight:900;letter-spacing:.1em;font-size:15px;text-shadow:0 2px 15px #000}.brand b{color:var(--cyan)}
 .sub{font-size:10px;color:#a9c5e6;letter-spacing:.16em;margin-top:3px}
-.actions{display:flex;gap:7px;pointer-events:auto}
-.btn{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);border-radius:999px;padding:9px 13px;font-size:12px}
+.actions{display:flex;gap:6px;pointer-events:auto;max-width:72vw;overflow-x:auto;scrollbar-width:none}.actions::-webkit-scrollbar{display:none}
+.btn{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);border-radius:999px;padding:8px 10px;font-size:11px;white-space:nowrap;flex:0 0 auto}
 .btn.primary{background:#087faeaa;border-color:#70dfff80}
 .centerlabel{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 15px #000;max-width:90vw}
 .centerlabel strong{font-size:clamp(19px,4vw,32px);font-weight:650;letter-spacing:.04em}.centerlabel span{display:block;font-size:10px;color:#b6d4ee;letter-spacing:.12em;margin-top:5px}
-.bottom{pointer-events:auto;display:flex;flex-direction:column;gap:8px;align-items:center}
+.bottom{pointer-events:auto;display:flex;flex-direction:column;gap:8px;align-items:center}.timeDock{display:flex;align-items:center;justify-content:center;gap:6px;max-width:96vw;padding:6px 8px;border:1px solid #7fcfff38;border-radius:999px;background:#061323c9;backdrop-filter:blur(14px)}.timeDock button,.timeDock input{border:1px solid #9bc8e544;background:#0a2035;color:#eaf8ff;border-radius:999px;padding:6px 9px;font:inherit;font-size:11px}.timeDock input{width:128px;color-scheme:dark}.timeReadout{font-size:10px;color:#b7d9f2;white-space:nowrap}
 .hint{font-size:11px;color:#c4d7ed;background:#06101c99;backdrop-filter:blur(10px);border:1px solid #ffffff16;border-radius:999px;padding:6px 12px;text-align:center}
 .rail{display:flex;gap:7px;max-width:100%;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;direction:rtl}.rail::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;border:1px solid #9bc8e544;background:#071323c7;backdrop-filter:blur(12px);border-radius:999px;padding:9px 13px;font-size:12px}
@@ -35,7 +35,7 @@ button{font:inherit;cursor:pointer;color:inherit}
   <div class="actions"><button class="btn" id="reset">عرض النظام</button><button class="btn primary" id="tour">جولة تلقائية</button><button class="btn" id="quality" title="دقة الرسم التكيفية">جودة تلقائية</button><button class="btn" id="fullscreen">ملء الشاشة</button></div>
  </div>
  <div class="centerlabel"><strong id="name">النظام الشمسي</strong><span id="hint">استكشف الكواكب • اسحب للدوران وقرّب بإصبعين</span></div>
- <div class="bottom"><div class="hint">اختر كوكباً من الشريط أو المسه مباشرة</div><nav class="rail" id="rail" aria-label="الكواكب"></nav></div>
+ <div class="bottom"><div class="timeDock" aria-label="زمن المحاكاة"><button id="timeToggle">إيقاف الزمن</button><button id="timeSpeed">×1</button><input id="simDate" type="date" aria-label="تاريخ المحاكاة"><span class="timeReadout" id="timeReadout">نموذج مداري تقريبي</span></div><div class="hint">اختر كوكباً من الشريط أو المسه مباشرة</div><nav class="rail" id="rail" aria-label="الكواكب"></nav></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
@@ -95,7 +95,7 @@ for(const b of bodies){
  const map=makeTexture(b.kind,b.color);
  const material=b.kind==='sun'?new THREE.MeshBasicMaterial({map,color:0xffffff}):new THREE.MeshStandardMaterial({map,roughness:b.kind==='ice'?.48:.92,metalness:0});
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(b.r,64,48),material);mesh.position.set(b.d,0,0);mesh.userData.bodyId=b.id;scene.add(mesh);objects[b.id]=mesh;
- if(b.d>0){const orbit=new THREE.Mesh(new THREE.RingGeometry(b.d-.009,b.d+.009,160),new THREE.MeshBasicMaterial({color:0x536987,side:THREE.DoubleSide,transparent:true,opacity:.32}));orbit.rotation.x=-Math.PI/2;scene.add(orbit);orbitLines.push(orbit);}
+ if(b.d>0){const period=365.256*Math.pow(orbitalElements[b.id]?.[0]||1,1.5),points=[];for(let j=0;j<240;j++)points.push(keplerPosition(b.id,J2000+period*j/240));const orbitGeo=new THREE.BufferGeometry().setFromPoints(points),orbit=new THREE.LineLoop(orbitGeo,new THREE.LineBasicMaterial({color:0x536987,transparent:true,opacity:.36}));scene.add(orbit);orbitLines.push(orbit);}
  if(b.id==='saturn'||b.id==='uranus'){
   const ring=new THREE.Mesh(new THREE.RingGeometry(b.r*1.35,b.r*(b.id==='saturn'?2.05:1.72),96),new THREE.MeshStandardMaterial({color:b.id==='saturn'?0xc9b58a:0x8ccbd0,side:THREE.DoubleSide,transparent:true,opacity:.68,roughness:1}));ring.rotation.x=b.id==='saturn'?1.34:1.48;mesh.add(ring);
  }
@@ -122,7 +122,12 @@ document.querySelector('#fullscreen')?.addEventListener('click',async()=>{try{if
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let downX=0,downY=0;
 renderer.domElement.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;});
 renderer.domElement.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-downX,e.clientY-downY)>9)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(objects),false);if(hits.length){const id=hits[0].object.userData.bodyId;if(id){stopTour();focus(id);}}});
-function resize(){
+// JPL approximate Keplerian elements (1800–2050); visual model, not a Horizons ephemeris.
+const orbitalElements={mercury:[.38709927,.00000037,.20563593,.00001906,7.00497902,-.00594749,252.25032350,149472.67411175,77.45779628,.16047689,48.33076593,-.12534081],venus:[.72333566,.00000390,.00677672,-.00004107,3.39467605,-.00078890,181.97909950,58517.81538729,131.60246718,.00268329,76.67984255,-.27769418],earth:[1.00000261,.00000562,.01671123,-.00004392,-.00001531,-.01294668,100.46457166,35999.37244981,102.93768193,.32327364,0,0],mars:[1.52371034,.00001847,.09339410,.00007882,1.84969142,-.00813131,-4.55343205,19140.30268499,-23.94362959,.44441088,49.55953891,-.29257343],jupiter:[5.202887,-.00011607,.04838624,-.00013253,1.30439695,-.00183714,34.39644051,3034.74612775,14.72847983,.21252668,100.47390909,.20469106],saturn:[9.53667594,-.00125060,.05386179,-.00050991,2.48599187,.00193609,49.95424423,1222.49362201,92.59887831,-.41897216,113.66242448,-.28867794],uranus:[19.18916464,-.00196176,.04725744,-.00004397,.77263783,-.00242939,313.23810451,428.48202785,170.95427630,.40805281,74.01692503,.04240589],neptune:[30.06992276,.00026291,.00859048,.00005105,1.77004347,.00035372,-55.12002969,218.45945325,44.96476227,-.32241464,131.78422574,-.00508664]};
+const AU_SCALE=.86,DEG=Math.PI/180,J2000=2451545;
+function keplerPosition(id,jd){const q=orbitalElements[id];if(!q)return new THREE.Vector3();const T=(jd-J2000)/36525,a=q[0]+q[1]*T,e=q[2]+q[3]*T,I=(q[4]+q[5]*T)*DEG,L=(q[6]+q[7]*T)*DEG,peri=(q[8]+q[9]*T)*DEG,node=(q[10]+q[11]*T)*DEG,w=peri-node;let M=(L-peri)%(Math.PI*2);if(M>Math.PI)M-=Math.PI*2;if(M< -Math.PI)M+=Math.PI*2;let E=M+e*Math.sin(M);for(let k=0;k<8;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),cw=Math.cos(w),sw=Math.sin(w),co=Math.cos(node),so=Math.sin(node),ci=Math.cos(I),si=Math.sin(I),x=(cw*co-sw*so*ci)*xp+(-sw*co-cw*so*ci)*yp,y=(cw*so+sw*co*ci)*xp+(-sw*so+cw*co*ci)*yp,z=sw*si*xp+cw*si*yp;return new THREE.Vector3(x*AU_SCALE,z*AU_SCALE,y*AU_SCALE);}
+let simJulianDate=Date.now()/86400000+2440587.5,simSpeed=1,timePlaying=true,lastFrame=0;const dateInput=document.querySelector('#simDate'),timeReadout=document.querySelector('#timeReadout'),timeToggle=document.querySelector('#timeToggle'),timeSpeed=document.querySelector('#timeSpeed');function updateTimeUI(){const d=new Date((simJulianDate-2440587.5)*86400000);if(dateInput)dateInput.value=d.toISOString().slice(0,10);if(timeReadout)timeReadout.textContent=d.toISOString().slice(0,10)+' • JPL';}timeToggle?.addEventListener('click',()=>{timePlaying=!timePlaying;timeToggle.textContent=timePlaying?'إيقاف الزمن':'تشغيل الزمن';});timeSpeed?.addEventListener('click',()=>{simSpeed=simSpeed===1?10:simSpeed===10?100:simSpeed===100?1000:1;timeSpeed.textContent='×'+simSpeed;});dateInput?.addEventListener('change',()=>{if(dateInput.value){simJulianDate=new Date(dateInput.value+'T12:00:00Z').getTime()/86400000+2440587.5;updateTimeUI();}});updateTimeUI();
+function resize()
  const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
  camera.aspect=w/h;camera.updateProjectionMatrix();
  // Adaptive rendering: up to 8K-class output on capable desktops, bounded on phones.
@@ -134,6 +139,6 @@ function resize(){
  if(selected==='overview')overview();
 }
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(root);else window.addEventListener('resize',resize,{passive:true});resize();overview();
-renderer.setAnimationLoop(time=>{if(document.hidden)return;for(const b of bodies.slice(1)){const mesh=objects[b.id];mesh.position.z=Math.sin(time*.00008+b.d)*.12;mesh.rotation.y+=.0012;}objects.sun.rotation.y+=.00035;for(const x of extras)x.rotation.y+=.0005;stars.rotation.y+=.000006;glow.material.opacity=.88+Math.sin(time*.001)*.08;controls.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(time=>{if(document.hidden)return;const dt=lastFrame?Math.min(.1,(time-lastFrame)/1000):0;lastFrame=time;if(timePlaying)simJulianDate+=dt*simSpeed;for(const b of bodies.slice(1)){const mesh=objects[b.id];mesh.position.copy(keplerPosition(b.id,simJulianDate));mesh.rotation.y+=.0012;}updateTimeUI();objects.sun.rotation.y+=.00035;for(const x of extras)x.rotation.y+=.0005;stars.rotation.y+=.000006;glow.material.opacity=.88+Math.sin(time*.001)*.08;controls.update();renderer.render(scene,camera);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderer.render(scene,camera);});
 </script></body></html>
