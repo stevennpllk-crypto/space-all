@@ -14,7 +14,7 @@
 <header class="top"><div class="brand">JASSIM <span>SPACE</span> EXPLORER</div><div class="actions"><button id="zoomOut" class="btn" aria-label="تصغير">−</button><button id="zoomIn" class="btn" aria-label="تكبير">+</button><button id="home" class="btn">المشهد الكامل</button><button id="quality" class="quality">الجودة: متوازنة</button><button id="pause" class="btn">إيقاف الحركة</button></div></header>
 <aside class="panel glass"><h2>النظام الشمسي</h2><div class="planet-list" id="planetList"></div></aside>
 <div class="hint glass">اسحب لتدوير المشهد · عجلة/قرص للتقريب · اختر كوكباً للانتقال إليه</div>
-<section class="info glass"><h1 id="objectName">الشمس</h1><p id="objectDesc">مركز النظام الشمسي ونجمنا الأقرب.</p><div class="stats"><span id="distance">الموقع: المركز</span><span id="diameter">نجم</span><span id="period">—</span><span id="eclipseStatus" style="display:none">وضع الظواهر: متوقف</span></div><div class="toolbar"><button id="focus">التركيز على الجسم</button><button id="near">استكشاف قريب</button><button id="follow">تفعيل متابعة الجسم</button><button id="speed">سرعة المدار ×1</button><button id="orbits">إخفاء المدارات</button><button id="labels">إخفاء الأسماء</button><button id="eclipses">محاكاة الكسوف والخسوف</button></div></section>
+<section class="info glass"><h1 id="objectName">الشمس</h1><p id="objectDesc">مركز النظام الشمسي ونجمنا الأقرب.</p><div class="stats"><span id="distance">الموقع: المركز</span><span id="diameter">نجم</span><span id="period">—</span><span id="eclipseStatus" style="display:none">وضع الظواهر: متوقف</span><span id="phaseStatus" style="display:none">طور القمر: —</span></div><div class="toolbar"><button id="focus">التركيز على الجسم</button><button id="near">استكشاف قريب</button><button id="follow">تفعيل متابعة الجسم</button><button id="speed">سرعة المدار ×1</button><button id="orbits">إخفاء المدارات</button><button id="labels">إخفاء الأسماء</button><button id="eclipses">محاكاة الكسوف والخسوف</button><button id="phases">أطوار القمر</button></div></section>
 <div class="help glass"><b>التحكم الحر</b><br>كمبيوتر: WASD للحركة، Q/E للارتفاع، Shift للتسريع، اسحب لتدوير الكاميرا.<br>هاتف: اسحب المشهد لتدويره، واستخدم أزرار الحركة على الشاشة.</div><div class="touchpad"><div class="cluster"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="vertical"><button data-key="e">ارتفاع +</button><button data-key="q">ارتفاع −</button><button data-key="shift">اندفاع</button></div></div>
 </div>
 <script type="module">
@@ -143,6 +143,34 @@ function updateEclipseDisplay(){
  eclipseAxis.visible=true;
  eclipseStatus.textContent=alignment>.992?'اصطفاف كسوف شمسي محتمل':alignment<-.992?'اصطفاف خسوف قمري محتمل':alignment>.82?'القمر يقترب من جهة الشمس':'لا يوجد اصطفاف كسوف أو خسوف حالياً';
 }
+let phaseMode=false,lastIllumination=null,phaseTrend='متزايد';
+const phaseStatus=document.querySelector('#phaseStatus');
+function updateMoonPhase(){
+ const earth=objects.find(o=>o.name==='الأرض'),moon=objects.find(o=>o.name==='القمر');
+ if(!earth||!moon)return;
+ const sunPos=new THREE.Vector3(),earthPos=new THREE.Vector3(),moonPos=new THREE.Vector3();
+ sun.getWorldPosition(sunPos);earth.mesh.getWorldPosition(earthPos);moon.mesh.getWorldPosition(moonPos);
+ const moonToSun=sunPos.sub(moonPos).normalize();
+ const moonToEarth=earthPos.sub(moonPos).normalize();
+ const illumination=THREE.MathUtils.clamp((1+moonToSun.dot(moonToEarth))*.5,0,1);
+ if(lastIllumination!==null&&Math.abs(illumination-lastIllumination)>.00002)phaseTrend=illumination>lastIllumination?'متزايد':'متناقص';
+ lastIllumination=illumination;
+ let phase;
+ if(illumination<.035)phase='المحاق';
+ else if(illumination<.23)phase=phaseTrend==='متزايد'?'هلال متزايد':'هلال متناقص';
+ else if(illumination<.28)phase=phaseTrend==='متزايد'?'التربيع الأول':'التربيع الأخير';
+ else if(illumination<.48)phase=phaseTrend==='متزايد'?'أحدب متزايد':'أحدب متناقص';
+ else if(illumination<.53)phase='البدر';
+ else if(illumination<.76)phase=phaseTrend==='متزايد'?'أحدب متزايد':'أحدب متناقص';
+ else if(illumination<.97)phase=phaseTrend==='متزايد'?'أحدب متزايد':'هلال متناقص';
+ else phase=phaseTrend==='متزايد'?'البدر':'البدر';
+ phaseStatus.textContent='طور القمر: '+phase+' • الجزء المضاء: '+Math.round(illumination*100)+'%';
+}
+document.querySelector('#phases').onclick=()=>{
+ phaseMode=!phaseMode;phaseStatus.style.display=phaseMode?'inline-flex':'none';
+ document.querySelector('#phases').textContent=phaseMode?'إيقاف عرض الأطوار':'أطوار القمر';
+ if(phaseMode){const moonIndex=objects.findIndex(o=>o.name==='القمر');if(moonIndex>=0)select(moonIndex);updateMoonPhase()}
+};
 document.querySelector('#eclipses').onclick=()=>{
  eclipseMode=!eclipseMode;eclipseGroup.visible=eclipseMode;
  eclipseStatus.style.display=eclipseMode?'inline-flex':'none';
@@ -157,7 +185,7 @@ document.querySelector('#quality').textContent='الجودة: '+(pixelQuality===
 let downX=0,downY=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;downX=lastX=e.clientX;downY=lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',e=>{drag=false;if(Math.hypot(e.clientX-downX,e.clientY-downY)<6){const rect=renderer.domElement.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),raycaster=new THREE.Raycaster();raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(objects.map(o=>o.mesh),true);if(hits.length){let hit=hits[0].object;while(hit&&!objects.some(o=>o.mesh===hit))hit=hit.parent;const index=objects.findIndex(o=>o.mesh===hit);if(index>=0)select(index)}}});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.004))});
 renderer.domElement.addEventListener('wheel',e=>{zoomCamera(e.deltaY>0?1.12:.89)},{passive:true});
 window.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(!paused){for(const p of planetMeshes){const angle=now*.00004*orbitSpeed*(365/p.period);p.pivot.rotation.y=angle;p.mesh.rotation.y+=dt*.12}for(const m of moonOrbits)m.pivot.rotation.y+=dt*m.speed*orbitSpeed*(m.retrograde?-1:1);for(const c of cloudLayers)c.rotation.y+=dt*.018;asteroids.rotation.y+=dt*.002;sun.rotation.y+=dt*.025}if(eclipseMode)updateEclipseDisplay();if(trackingObject){const previous=target.clone();trackingObject.mesh.getWorldPosition(target);cameraGoal.add(target.clone().sub(previous))}const offset=camera.position.clone().sub(target);const spherical=new THREE.Spherical().setFromVector3(offset);if(drag){spherical.theta=yaw;spherical.phi=Math.max(.08,Math.min(Math.PI-.08,Math.PI/2+pitch));camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));cameraGoal.copy(camera.position)}const forward=new THREE.Vector3();camera.getWorldDirection(forward);const right=new THREE.Vector3().crossVectors(forward,camera.up).normalize();const move=new THREE.Vector3();if(keys.w)move.add(forward);if(keys.s)move.sub(forward);if(keys.d)move.add(right);if(keys.a)move.sub(right);if(keys.e)move.y+=1;if(keys.q)move.y-=1;if(move.lengthSq()){if(trackingObject){trackingObject=null;document.querySelector('#follow').textContent='تفعيل متابعة الجسم'}move.normalize().multiplyScalar((keys.shift?150:45)*dt);camera.position.add(move);cameraGoal.copy(camera.position);target.add(move)}camera.position.lerp(cameraGoal,Math.min(1,dt*2.5));camera.lookAt(target);renderer.render(scene,camera)}
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(!paused){for(const p of planetMeshes){const angle=now*.00004*orbitSpeed*(365/p.period);p.pivot.rotation.y=angle;p.mesh.rotation.y+=dt*.12}for(const m of moonOrbits)m.pivot.rotation.y+=dt*m.speed*orbitSpeed*(m.retrograde?-1:1);for(const c of cloudLayers)c.rotation.y+=dt*.018;asteroids.rotation.y+=dt*.002;sun.rotation.y+=dt*.025}if(eclipseMode)updateEclipseDisplay();if(phaseMode)updateMoonPhase();if(trackingObject){const previous=target.clone();trackingObject.mesh.getWorldPosition(target);cameraGoal.add(target.clone().sub(previous))}const offset=camera.position.clone().sub(target);const spherical=new THREE.Spherical().setFromVector3(offset);if(drag){spherical.theta=yaw;spherical.phi=Math.max(.08,Math.min(Math.PI-.08,Math.PI/2+pitch));camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));cameraGoal.copy(camera.position)}const forward=new THREE.Vector3();camera.getWorldDirection(forward);const right=new THREE.Vector3().crossVectors(forward,camera.up).normalize();const move=new THREE.Vector3();if(keys.w)move.add(forward);if(keys.s)move.sub(forward);if(keys.d)move.add(right);if(keys.a)move.sub(right);if(keys.e)move.y+=1;if(keys.q)move.y-=1;if(move.lengthSq()){if(trackingObject){trackingObject=null;document.querySelector('#follow').textContent='تفعيل متابعة الجسم'}move.normalize().multiplyScalar((keys.shift?150:45)*dt);camera.position.add(move);cameraGoal.copy(camera.position);target.add(move)}camera.position.lerp(cameraGoal,Math.min(1,dt*2.5));camera.lookAt(target);renderer.render(scene,camera)}
 select(0);requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelQuality))});msg.textContent='اكتمل تحميل المشهد';setTimeout(()=>loading.style.display='none',600);
 }catch(e){msg.textContent='تعذر تشغيل محرك العرض';document.querySelector('#err').textContent=e.message;console.error(e)}
 </script></body></html>
