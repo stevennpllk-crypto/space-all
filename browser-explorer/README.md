@@ -39,3 +39,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - زر لإظهار أسماء الأجرام أو إخفائها لتقليل ازدحام المشهد عند الحاجة.
 - التسميات جزء من المشهد وتتبع الأجرام أثناء الحركة والدوران.
 - The Moon is independently selectable from the object list and scene; its panel shows its approximate diameter, orbital period, and mean distance from Earth.
+- Seven independently selectable moons added around Jupiter and Saturn: Io, Europa, Ganymede, Callisto, Titan, Enceladus, and Rhea.
+- Each added moon has an illustrative orbital guide, Arabic label, approximate diameter, orbital period, and mean distance from its parent planet.
