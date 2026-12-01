@@ -80,3 +80,10 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - The Moon's high-detail sphere mesh also adapts to low-power device hints, reducing its segment count on constrained hardware.
 - Added a live Arabic texture-download status showing progress and failed texture requests. The scene still starts without waiting for all remote textures, and fallback maps remain available.
 - Mars MOLA source: NASA Scientific Visualization Studio, GMM-3 Mars Gravity Map, cylindrical MOLA elevation visualization: https://svs.gsfc.nasa.gov/4436/ . NASA credits the Scientific Visualization Studio and identifies the map as MOLA elevation with shaded relief. This project uses it only for illustrative bump shading.
+
+
+### Natural satellite image maps
+
+- Added on-demand NASA/JPL/USGS spacecraft-derived global map textures for Io, Europa, Ganymede, Callisto, Enceladus, Rhea, Ariel, Umbriel, Titania, Oberon, and Triton. These are loaded only when the corresponding moon is selected, reducing initial memory and network use on mobile devices.
+- Sources: NASA/JPL Solar System Simulator texture maps (Voyager/Galileo mosaics): https://space.jpl.nasa.gov/tmaps/jupiter.html, https://space.jpl.nasa.gov/tmaps/saturn.html, https://space.jpl.nasa.gov/tmaps/uranus.html, and https://space.jpl.nasa.gov/tmaps/neptune.html. Some source maps are grayscale or have incomplete image coverage; they are mission imagery mosaics, not complete modern color photographs.
+- Titan, Miranda, and Proteus retain the generated fallback surface for now because the linked JPL catalog does not provide a suitable complete global color image map for these entries (Titan's listed older simulator map is explicitly marked fictitious; Proteus has no close global map listed). No synthetic map is presented as an authentic photograph.
