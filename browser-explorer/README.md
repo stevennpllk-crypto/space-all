@@ -47,3 +47,5 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 - Orbital guides and satellite paths support inclination; Triton's orbit is modeled as retrograde relative to Neptune's rotation direction.
 - Rendering now detects low-memory / lower-core devices when browser hardware hints are available, reducing default pixel ratio, disabling antialiasing, and lowering star count to improve mobile performance.
 - Close-up camera clipping and zoom limits are adjusted to allow closer inspection of small moons; selected moon details now show parent planet, modeled inclination, and retrograde direction when applicable.
+- Added an interactive Earth–Moon eclipse teaching mode. It displays the Sun–Earth axis, illustrative lunar shadow geometry, and a live alignment status distinguishing a possible solar-eclipse alignment, possible lunar-eclipse alignment, and non-alignment.
+- The eclipse visualization is an educational geometric indicator, not a precision eclipse predictor or a physically scaled shadow simulation.
