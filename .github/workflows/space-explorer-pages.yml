@@ -27,9 +27,13 @@ jobs:
         with:
           enablement: true
       - name: Upload site
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: browser-explorer
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
