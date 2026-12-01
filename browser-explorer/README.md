@@ -22,8 +22,11 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 
 ## Deployment
 
-Latest deployment trigger: after enabling GitHub Actions as the Pages source, this commit triggers a fresh deployment from the `jassim-space-explorer-web` branch. The expected project URL is `https://stevennpllk-crypto.github.io/space-all/`.
-The GitHub Actions workflow is configured to deploy the `browser-explorer/` folder to GitHub Pages when changes are pushed to this branch. Enable Pages with **Build and deployment → GitHub Actions** if it is not already enabled. A configured workflow does not by itself confirm that a Pages deployment has succeeded.
+The GitHub Actions workflow deploys the `browser-explorer/` folder to GitHub Pages when changes are pushed to `main`. The repository's Pages source must be set to **GitHub Actions**. After the deployment workflow completes successfully, the expected project URL is:
+
+https://stevennpllk-crypto.github.io/space-all/
+
+A configured workflow does not by itself confirm that a Pages deployment has succeeded.
 
 ## Current limitations
 This is an interactive educational prototype, not a scientific ephemeris or a 1:1 scale model. Planet sizes and distances are compressed for navigation. Surface maps are procedural visual approximations, not NASA imagery or geologically accurate global maps. Orbital paths and the asteroid belt are illustrative, and the Moon's orbit is simplified. There is no surface landing, and physical-device or cross-browser testing has not yet been verified.
