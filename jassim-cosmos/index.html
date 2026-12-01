@@ -91,6 +91,19 @@ const starPositions=[],starColors=[];const rand=seeded(8128);
 for(let i=0;i<(memoryGB>=8&&!isMobile?12000:memoryGB>=4?6000:3000);i++){const radius=75+rand()*210,theta=rand()*Math.PI*2,phi=Math.acos(2*rand()-1);starPositions.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta));const v=.55+rand()*.45;starColors.push(v*.72,v*.84,v);}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({size:.23,vertexColors:true,sizeAttenuation:true,transparent:true,opacity:.92}));scene.add(stars);
 const objects={},extras=[],orbitLines=[];let earthMoonOrbit=null,jplPositions=null;
+const satelliteData=[
+{id:'moon',name:'القمر',parent:'earth',r:.16,d:1.8,speed:.018,color:0xb9bdc5},
+{id:'phobos',name:'فوبوس',parent:'mars',r:.075,d:.72,speed:.055,color:0x9c8875},
+{id:'deimos',name:'ديموس',parent:'mars',r:.055,d:1.02,speed:.031,color:0xb0a18d},
+{id:'io',name:'آيو',parent:'jupiter',r:.13,d:1.75,speed:.038,color:0xd9b46b},
+{id:'europa',name:'أوروبا',parent:'jupiter',r:.115,d:2.25,speed:.026,color:0xd8c6a4},
+{id:'ganymede',name:'غانيميد',parent:'jupiter',r:.19,d:2.9,speed:.018,color:0x9c8c7c},
+{id:'callisto',name:'كاليستو',parent:'jupiter',r:.17,d:3.65,speed:.012,color:0x6d625a},
+{id:'titan',name:'تيتان',parent:'saturn',r:.17,d:2.1,speed:.022,color:0xc99b61},
+{id:'enceladus',name:'إنسيلادوس',parent:'saturn',r:.085,d:2.65,speed:.034,color:0xdce8ef},
+{id:'triton',name:'تريتون',parent:'neptune',r:.13,d:1.7,speed:-.02,color:0xb9c4d1}
+];
+const satellites=[];
 for(const b of bodies){
  const map=makeTexture(b.kind,b.color);
  const material=b.kind==='sun'?new THREE.MeshBasicMaterial({map,color:0xffffff}):new THREE.MeshStandardMaterial({map,roughness:b.kind==='ice'?.48:.92,metalness:0});
@@ -108,12 +121,22 @@ for(const b of bodies){
   const moon=new THREE.Mesh(new THREE.SphereGeometry(.16,24,16),new THREE.MeshStandardMaterial({color:0xb9bdc5,roughness:1}));moon.position.set(1.8,0,0);mesh.add(moon);extras.push(moon);
  }
 }
+for(const moon of satelliteData){
+ const parent=objects[moon.parent];if(!parent)continue;
+ const orbit=new THREE.Mesh(new THREE.RingGeometry(moon.d-.008,moon.d+.008,72),new THREE.MeshBasicMaterial({color:0x8aa7c4,side:THREE.DoubleSide,transparent:true,opacity:.28}));
+ orbit.rotation.x=-Math.PI/2;parent.add(orbit);
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(moon.r,24,18),new THREE.MeshStandardMaterial({color:moon.color,roughness:.95}));
+ mesh.position.set(moon.d,0,0);mesh.userData.bodyId=moon.id;parent.add(mesh);objects[moon.id]=mesh;
+ satellites.push({data:moon,mesh,orbit,phase:satellites.length*1.7});
+}
 let selected='overview',tourTimer=null;
 function markSelected(id){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.id===id));orbitLines.forEach(o=>o.visible=id==='');if(earthMoonOrbit)earthMoonOrbit.visible=id==='';}
 function overview(){selected='overview';glow.visible=true;for(const body of bodies)objects[body.id].visible=true;nameLabel.textContent='النظام الشمسي';hintLabel.textContent='منظور شامل • اختر كوكباً للاقتراب واستكشافه';markSelected('');const aspect=Math.max(.35,root.clientWidth/Math.max(1,root.clientHeight));const distance=aspect<.8?78:43;camera.position.set(0,distance*.43,distance*.9);controls.target.set(0,0,0);controls.update();}
-function focus(id){const b=bodies.find(x=>x.id===id);if(!b)return;selected=id;glow.visible=id==='sun';for(const body of bodies)objects[body.id].visible=body.id===id;nameLabel.textContent=b.name;hintLabel.textContent='اسحب للدوران • قرّب وباعد بإصبعين';markSelected(id);const target=jplPositions?.[id]||keplerPosition(id,simJulianDate);objects[id].position.copy(target);const outward=target.clone().normalize();if(outward.lengthSq()<.01)outward.set(0,0,1);const dist=Math.max(4.5,b.r*9);const viewDir=outward.clone().add(new THREE.Vector3(0,.32,0)).normalize();camera.position.copy(target.clone().add(viewDir.multiplyScalar(dist)));controls.target.copy(target);controls.update();}
+function focus(id){const b=bodies.find(x=>x.id===id),moon=satelliteData.find(x=>x.id===id);if(!b&&!moon)return;selected=id;glow.visible=id==='sun';for(const body of bodies)objects[body.id].visible=!!b&&body.id===id;for(const sat of satelliteData)objects[sat.id].visible=!!moon&&sat.id===id;if(moon)objects[moon.parent].visible=true;nameLabel.textContent=b?b.name:moon.name;hintLabel.textContent=moon?'قمر طبيعي • مداره مرسوم حول الكوكب الأم':'اسحب للدوران • قرّب وباعد بإصبعين';markSelected(id);const target=moon?objects[moon.parent].localToWorld(objects[id].position.clone()):jplPositions?.[id]||keplerPosition(id,simJulianDate);if(b)objects[id].position.copy(target);const radius=b?b.r:moon.r,dist=Math.max(2.8,radius*9);camera.position.copy(target.clone().add(new THREE.Vector3(0,.35,1).normalize().multiplyScalar(dist)));controls.target.copy(target);controls.update();}
 const rail=document.querySelector('#rail');
 for(const b of bodies){const button=document.createElement('button');button.type='button';button.className='chip';button.dataset.id=b.id;button.textContent=b.name;button.addEventListener('click',()=>{stopTour();focus(b.id)});rail.appendChild(button);}
+const moonDivider=document.createElement('span');moonDivider.className='chip';moonDivider.textContent='الأقمار';moonDivider.style.opacity='.65';rail.appendChild(moonDivider);
+for(const moon of satelliteData){const button=document.createElement('button');button.type='button';button.className='chip';button.dataset.id=moon.id;button.textContent=moon.name;button.addEventListener('click',()=>{stopTour();focus(moon.id)});rail.appendChild(button);}
 function stopTour(){if(tourTimer!==null)clearInterval(tourTimer);tourTimer=null;tourButton.textContent='جولة تلقائية';}
 tourButton.addEventListener('click',()=>{if(tourTimer!==null){stopTour();return;}let i=Math.max(0,bodies.findIndex(b=>b.id===selected));if(selected==='overview')i=0;tourButton.textContent='إيقاف الجولة';focus(bodies[i].id);tourTimer=setInterval(()=>{i=(i+1)%bodies.length;focus(bodies[i].id)},4200);});
 document.querySelector('#quality')?.addEventListener('click',()=>{const q=document.querySelector('#quality');q.textContent='مقياس الرسم: '+Math.round(renderScale*100)+'%';setTimeout(()=>{q.textContent='جودة تلقائية';},2600);});
@@ -143,6 +166,6 @@ function resize(){
  if(selected==='overview')overview();
 }
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(root);else window.addEventListener('resize',resize,{passive:true});resize();overview();
-renderer.setAnimationLoop(time=>{if(document.hidden)return;const dt=lastFrame?Math.min(.1,(time-lastFrame)/1000):0;lastFrame=time;if(timePlaying)simJulianDate+=dt*simSpeed;for(const b of bodies.slice(1)){const mesh=objects[b.id];mesh.position.copy(jplPositions?.[b.id]||keplerPosition(b.id,simJulianDate));mesh.rotation.y+=.0012;}updateTimeUI();objects.sun.rotation.y+=.00035;for(const x of extras)x.rotation.y+=.0005;stars.rotation.y+=.000006;glow.material.opacity=.88+Math.sin(time*.001)*.08;controls.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(time=>{if(document.hidden)return;const dt=lastFrame?Math.min(.1,(time-lastFrame)/1000):0;lastFrame=time;if(timePlaying)simJulianDate+=dt*simSpeed;for(const b of bodies.slice(1)){const mesh=objects[b.id];mesh.position.copy(jplPositions?.[b.id]||keplerPosition(b.id,simJulianDate));mesh.rotation.y+=.0012;}updateTimeUI();objects.sun.rotation.y+=.00035;for(const x of extras)x.rotation.y+=.0005;for(const sat of satellites){sat.phase+=sat.data.speed*dt*60;sat.mesh.position.set(Math.cos(sat.phase)*sat.data.d,Math.sin(sat.phase*.37)*sat.data.d*.08,Math.sin(sat.phase)*sat.data.d);}stars.rotation.y+=.000006;glow.material.opacity=.88+Math.sin(time*.001)*.08;controls.update();renderer.render(scene,camera);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderer.render(scene,camera);});
 </script></body></html>
