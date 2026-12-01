@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
 
   const requestUrl = new URL(req.url || '/', 'https://' + (req.headers.host || 'jassim-cosmos.vercel.app'));
   const date = String((req.query && req.query.date) || requestUrl.searchParams.get('date') || '');
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return res.status(400).json({ error: 'Use date=YYYY-MM-DD', received: date });
   }
   const next = new Date(date + 'T00:00:00Z');
@@ -31,8 +31,9 @@ module.exports = async (req, res) => {
       const payload = await response.json();
       if (payload.error) throw new Error(payload.error);
       const block = String(payload.result || '').split('$$SOE')[1]?.split('$$EOE')[0] || '';
-      const vectorLine = block.split(/\\r?\\n/).find(line => /\\bX\\s*=/.test(line));
-      const match = vectorLine && vectorLine.match(/X\\s*=\\s*([+\\-\\d.Ee]+)\\s+Y\\s*=\\s*([+\\-\\d.Ee]+)\\s+Z\\s*=\\s*([+\\-\\d.Ee]+)/);
+      const vectorLine = block.split(/\r?\n/).find(line => /\bX\s*=/.test(line));
+      const number = '[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?';
+      const match = vectorLine && vectorLine.match(new RegExp('X\\s*=\\s*(' + number + ')\\s+Y\\s*=\\s*(' + number + ')\\s+Z\\s*=\\s*(' + number + ')', 'i'));
       if (!match) throw new Error('Could not parse JPL vector for ' + name + ': ' + block.slice(0, 180));
       return [name, { x: Number(match[1]), y: Number(match[2]), z: Number(match[3]) }];
     }));
