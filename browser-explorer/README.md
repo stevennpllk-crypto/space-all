@@ -60,6 +60,14 @@ This is an interactive educational prototype, not a scientific ephemeris or a 1:
 
 - Improved procedural surface rendering with deterministic multi-frequency patterns for Earth-like continents and oceans, polar regions, gas-giant bands, and rocky/icy terrain; refined Earth's cloud layer into softer elongated streaks. This adds visual texture without downloading large image assets. These maps remain illustrative and are not scientific basemaps.
 
+- The Moon uses NASA's CGI Moon Kit LOLA global elevation JPEG as a displacement map on a denser sphere mesh. The height map loads asynchronously; if it fails, the Moon's existing base/bump texture remains available. This is a lightweight browser rendering of the LOLA elevation product, not a precision terrain model.
+- Mars retains its Solar System Scope color map and illustrative bump shading; a separate raw MOLA elevation DEM has not yet been integrated. Do not interpret the Mars surface mesh as measured topography.
+
 ## Image-map attribution
 
 - Planet and Sun maps, Earth day/cloud maps, and Moon map: Solar System Scope, https://www.solarsystemscope.com/textures/, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). The textures are based on NASA elevation and imagery data. Source notes that some unmapped regions are filled with representative terrain and giant-planet maps are representative. Attribution is also displayed in the app UI.
+
+
+### Lunar elevation attribution
+
+- Lunar global elevation/displacement map: NASA Scientific Visualization Studio, CGI Moon Kit, based on Lunar Reconnaissance Orbiter Laser Altimeter (LOLA) gridded elevation data. Source: https://svs.gsfc.nasa.gov/4720/ . NASA notes the map is a reduced-resolution global product; scientific applications should use the underlying source data.
