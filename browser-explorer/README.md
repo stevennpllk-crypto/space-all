@@ -19,6 +19,8 @@ Open `index.html` through a local static server. The Three.js ES module is loade
 - Saturn's ring and a simplified Earth-Moon system; the Moon moves around Earth.
 - An instanced asteroid belt between Mars and Jupiter.
 - Procedural star field and selectable celestial bodies.
+- Educational planet facts: mean Sun distance in astronomical units (AU), approximate diameter, and orbital period in Earth days.
+- Clicks on nested visual layers (such as Earth's cloud shell) select the owning planet.
 
 ## Deployment
 
