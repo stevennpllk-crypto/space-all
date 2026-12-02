@@ -7,6 +7,12 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const failedRequests = [];
+const expectedLocalTextures = [
+  'sun.jpg', 'mercury.jpg', 'venus.jpg', 'earth.jpg', 'mars.jpg',
+  'jupiter.jpg', 'saturn.jpg', 'uranus.jpg', 'neptune.jpg', 'moon.jpg',
+  'io.jpg', 'europa.jpg', 'ganymede.jpg', 'callisto.jpg', 'titan.jpg', 'triton.jpg'
+];
+const localTextureResponses = [];
 try {
   const context = await browser.newContext({
     viewport: { width: 393, height: 852 },
@@ -17,6 +23,20 @@ try {
   });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
+  const localTextureReady = new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Timed out waiting for bundled local textures')), 30000);
+    page.on('response', response => {
+      const marker = '/assets/textures/';
+      const index = response.url().indexOf(marker);
+      if (index < 0) return;
+      const file = response.url().slice(index + marker.length).split('?')[0];
+      localTextureResponses.push({ file, status: response.status() });
+      if (expectedLocalTextures.every(name => localTextureResponses.some(item => item.file === name))) {
+        clearTimeout(timeout);
+        resolve();
+      }
+    });
+  });
   page.on('requestfailed', request => failedRequests.push({
     url: request.url(),
     error: request.failure()?.errorText ?? 'unknown'
@@ -59,6 +79,12 @@ try {
   assert.match(await page.locator('#pause').textContent(), /استئناف/);
   await page.locator('#zoomIn').click();
   await page.locator('#home').click();
+  await localTextureReady;
+  const missingOrFailedLocalTextures = expectedLocalTextures.filter(name =>
+    !localTextureResponses.some(item => item.file === name && item.status === 200)
+  );
+  assert.deepEqual(missingOrFailedLocalTextures, [],
+    'All bundled 2K planet and selected moon maps must load locally with HTTP 200');
 
   assert.deepEqual(errors, [], 'No uncaught JavaScript exceptions should occur');
   const externalAssetFailures = failedRequests.filter(item => !item.url.startsWith('http://127.0.0.1:4173/'));
@@ -105,6 +131,7 @@ try {
     finalSelection: await page.locator('#objectName').textContent(),
     visibleBodyButtons: await page.locator('#planetList .planet:not([hidden])').count(),
     externalAssetFailures,
+    localTextureResponses,
     offlineTextureFallback: { result: 'PASS', celestialBodiesSelected: offlineBodies.length, blockedHosts: [...blockedTextureHosts], uncaughtErrors: offlineErrors },
     uncaughtErrors: errors,
     failedRequests
