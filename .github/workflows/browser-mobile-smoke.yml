@@ -1,0 +1,49 @@
+name: Browser mobile smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'browser-explorer/**'
+      - '.github/workflows/browser-mobile-smoke.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'browser-explorer/**'
+      - '.github/workflows/browser-mobile-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-mobile-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-smoke:
+    name: Chromium mobile viewport smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --directory browser-explorer > /tmp/space-explorer-http.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/space-explorer-http.log
+          exit 1
+      - name: Run mobile browser simulation
+        run: node browser-explorer/tests/mobile-smoke.mjs
