@@ -56,6 +56,12 @@ try {
   }, { timeout: 60000 });
 
   assert.equal(await page.locator('#objectName').textContent(), 'الشمس');
+  const lighting = page.locator('#lighting');
+  assert.equal(await lighting.getAttribute('aria-pressed'), 'false');
+  await lighting.click();
+  assert.equal(await lighting.getAttribute('aria-pressed'), 'true', 'High-contrast lighting must enable');
+  await lighting.click();
+  assert.equal(await lighting.getAttribute('aria-pressed'), 'false', 'Balanced lighting must restore');
   const allBodies = await page.locator('#planetList .planet').allTextContents();
   assert.ok(allBodies.length >= 20,
     'The celestial-body list should include planets and the documented moons');
