@@ -56,6 +56,31 @@ try {
   }, { timeout: 60000 });
 
   assert.equal(await page.locator('#objectName').textContent(), 'الشمس');
+  const lighting = page.locator('#lighting');
+  assert.equal(await lighting.getAttribute('aria-pressed'), 'false');
+  await lighting.click();
+  assert.equal(await lighting.getAttribute('aria-pressed'), 'true', 'High-contrast lighting must enable');
+  await lighting.click();
+  assert.equal(await lighting.getAttribute('aria-pressed'), 'false', 'Balanced lighting must restore');
+  await page.locator('#navObjects').click();
+  assert.equal(await page.locator('#navObjects').getAttribute('aria-pressed'), 'true');
+  await page.locator('.panel').waitFor({ state: 'visible' });
+  await page.locator('#navInfo').click();
+  assert.equal(await page.locator('#navInfo').getAttribute('aria-pressed'), 'true');
+  await page.locator('.panel').waitFor({ state: 'hidden' });
+  await page.locator('#navControls').click();
+  assert.equal(await page.locator('#navControls').getAttribute('aria-pressed'), 'true');
+  const joystick = page.locator('#moveStick');
+  await joystick.waitFor({ state: 'visible' });
+  const stickBox = await joystick.boundingBox();
+  assert.ok(stickBox, 'Mobile virtual joystick must be visible');
+  await page.mouse.move(stickBox.x + stickBox.width / 2, stickBox.y + stickBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(stickBox.x + stickBox.width * .78, stickBox.y + stickBox.height / 2, { steps: 3 });
+  assert.notEqual(await page.locator('#moveKnob').evaluate(el => el.style.transform), 'translate(0px,0px)', 'Joystick knob must respond to pointer movement');
+  await page.mouse.up();
+  assert.equal(await page.locator('#moveKnob').evaluate(el => el.style.transform), 'translate(0px,0px)', 'Joystick must recenter after release');
+  await page.locator('#stopMove').click();
   const allBodies = await page.locator('#planetList .planet').allTextContents();
   assert.ok(allBodies.length >= 20,
     'The celestial-body list should include planets and the documented moons');
