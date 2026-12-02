@@ -62,6 +62,39 @@ try {
 
   assert.deepEqual(errors, [], 'No uncaught JavaScript exceptions should occur');
   const externalAssetFailures = failedRequests.filter(item => !item.url.startsWith('http://127.0.0.1:4173/'));
+  // Repeat the core journey with remote texture hosts blocked. The Three.js module CDN remains available.
+  const offlinePage = await context.newPage();
+  const offlineErrors = [];
+  offlinePage.on('pageerror', error => offlineErrors.push(error.message));
+  const blockedTextureHosts = new Set([
+    'cdn.solarsystemscope.com',
+    'svs.gsfc.nasa.gov',
+    'space.jpl.nasa.gov'
+  ]);
+  await offlinePage.route('https://**/*', route => {
+    const host = new URL(route.request().url()).hostname;
+    return blockedTextureHosts.has(host) ? route.abort('internetdisconnected') : route.continue();
+  });
+  const offlineResponse = await offlinePage.goto('http://127.0.0.1:4173/', {
+    waitUntil: 'domcontentloaded',
+    timeout: 45000
+  });
+  assert.equal(offlineResponse?.status(), 200, 'Offline-texture mode must return HTTP 200');
+  await offlinePage.waitForSelector('#scene canvas', { state: 'attached', timeout: 60000 });
+  await offlinePage.waitForFunction(() => {
+    const canvas = document.querySelector('#scene canvas');
+    return canvas && canvas.width > 0 && canvas.height > 0;
+  }, { timeout: 60000 });
+  const offlineBodies = await offlinePage.locator('#planetList .planet').allTextContents();
+  assert.ok(offlineBodies.length >= 20, 'Offline-texture mode must expose the celestial-body list');
+  for (const name of offlineBodies) {
+    const bodyButton = offlinePage.locator('#planetList button').filter({ hasText: name }).first();
+    await bodyButton.click();
+    await offlinePage.waitForFunction(expected => document.querySelector('#objectName')?.textContent === expected, name);
+  }
+  assert.deepEqual(offlineErrors, [], 'Offline texture fallback must not cause uncaught JavaScript exceptions');
+  await offlinePage.close();
+
   console.log(JSON.stringify({
     result: 'PASS',
     viewport: '393x852 mobile',
@@ -72,6 +105,7 @@ try {
     finalSelection: await page.locator('#objectName').textContent(),
     visibleBodyButtons: await page.locator('#planetList .planet:not([hidden])').count(),
     externalAssetFailures,
+    offlineTextureFallback: { result: 'PASS', celestialBodiesSelected: offlineBodies.length, blockedHosts: [...blockedTextureHosts], uncaughtErrors: offlineErrors },
     uncaughtErrors: errors,
     failedRequests
   }, null, 2));
