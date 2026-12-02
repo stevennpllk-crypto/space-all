@@ -35,16 +35,16 @@ textureManager.onError=()=>{textureFailures++;assetStatus.textContent='الخر�
 textureManager.onLoad=()=>{assetStatus.textContent=textureFailures?'الخرائط: اكتمل التحميل مع '+textureFailures+' إخفاق':'الخرائط: اكتمل التحميل'};
 const textureLoader=new THREE.TextureLoader(textureManager);
 const realTextureUrls={
- 'الشمس':'https://cdn.solarsystemscope.com/textures/download/2k_sun.jpg',
- 'عطارد':'https://cdn.solarsystemscope.com/textures/download/2k_mercury.jpg',
- 'الزهرة':'https://cdn.solarsystemscope.com/textures/download/2k_venus_surface.jpg',
- 'الأرض':'https://cdn.solarsystemscope.com/textures/download/2k_earth_daymap.jpg',
- 'المريخ':'https://cdn.solarsystemscope.com/textures/download/2k_mars.jpg',
- 'المشتري':'https://cdn.solarsystemscope.com/textures/download/2k_jupiter.jpg',
- 'زحل':'https://cdn.solarsystemscope.com/textures/download/2k_saturn.jpg',
- 'أورانوس':'https://cdn.solarsystemscope.com/textures/download/2k_uranus.jpg',
- 'نبتون':'https://cdn.solarsystemscope.com/textures/download/2k_neptune.jpg',
- 'القمر':'https://cdn.solarsystemscope.com/textures/download/2k_moon.jpg'
+ 'الشمس':'./assets/textures/sun.jpg',
+ 'عطارد':'./assets/textures/mercury.jpg',
+ 'الزهرة':'./assets/textures/venus.jpg',
+ 'الأرض':'./assets/textures/earth.jpg',
+ 'المريخ':'./assets/textures/mars.jpg',
+ 'المشتري':'./assets/textures/jupiter.jpg',
+ 'زحل':'./assets/textures/saturn.jpg',
+ 'أورانوس':'./assets/textures/uranus.jpg',
+ 'نبتون':'./assets/textures/neptune.jpg',
+ 'القمر':'./assets/textures/moon.jpg'
 };
 function upgradeTextureWithSource(targetTexture,url,colorSpace=true){
  const sourceTexture=textureLoader.load(url,loaded=>{
@@ -150,17 +150,17 @@ if(name==='المريخ'){
 mesh.position.x=orbit;pivot.add(mesh);if(name==='الأرض'){const clouds=new THREE.Mesh(new THREE.SphereGeometry(r*1.018,48,32),new THREE.MeshStandardMaterial({color:0xffffff,alphaMap:earthCloudTexture,transparent:true,opacity:.72,depthWrite:false,roughness:1}));mesh.add(clouds);cloudLayers.push(clouds)}if(name==='الأرض'||name==='الزهرة'){const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(r*1.045,40,28),new THREE.MeshBasicMaterial({color:name==='الأرض'?0x62baff:0xe8b77b,transparent:true,opacity:name==='الأرض'?.105:.075,side:THREE.BackSide,depthWrite:false}));mesh.add(atmosphere)}const ringPts=[];for(let j=0;j<=256;j++){const a=j/256*Math.PI*2;ringPts.push(new THREE.Vector3(Math.cos(a)*orbit,0,Math.sin(a)*orbit))}const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts),new THREE.LineBasicMaterial({color:0x526783,transparent:true,opacity:.34}));scene.add(line);orbitLines.push(line);if(name==='زحل'){const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*2.25,96),new THREE.MeshBasicMaterial({color:0xc9b58c,side:THREE.DoubleSide,transparent:true,opacity:.72}));ring.rotation.x=Math.PI/2.35;mesh.add(ring)}if(name==='الأرض'){const moonPivot=new THREE.Group();mesh.add(moonPivot);const moonTexture=makeSurfaceTexture(0xaaa99f,'القمر');const moonGeometry=new THREE.SphereGeometry(.62,lowPowerDevice?64:128,lowPowerDevice?32:64);const moonMaterial=new THREE.MeshStandardMaterial({map:moonTexture,bumpMap:moonTexture,bumpScale:.055,roughness:1});const moonHeightMap=textureLoader.load('https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_3_8bit.jpg',loaded=>{loaded.colorSpace=THREE.NoColorSpace;moonMaterial.displacementMap=loaded;moonMaterial.displacementScale=.012;moonMaterial.displacementBias=-.006;moonMaterial.needsUpdate=true;},undefined,error=>console.warn('تعذر تحميل نموذج ارتفاعات LOLA للقمر؛ ستبقى خريطة السطح الأساسية فعالة.',error));moonHeightMap.colorSpace=THREE.NoColorSpace;const moon=new THREE.Mesh(moonGeometry,moonMaterial);moon.position.set(4.2,0,0);moonPivot.add(moon);moonPivot.rotation.z=THREE.MathUtils.degToRad(5.14);moonMesh=moon;moonOrbits.push({pivot:moonPivot,speed:.42,retrograde:false})}objects.push({name,desc,mesh,r,orbit,period,diam,pivot,au:auValues[i],periodDays:period});planetMeshes.push({mesh,pivot,orbit,period,index:i+1})});
 objects.push({name:'القمر',desc:'القمر الطبيعي للأرض؛ يدور حولها ويُظهر لنا أطواراً مختلفة خلال الشهر.',mesh:moonMesh,r:.62,orbit:0,diam:'3,474 كم',periodDays:27.3,au:'',isMoon:true,distanceLabel:'متوسط البعد عن الأرض: 384,400 كم'});
 const naturalMoonTextureUrls={
- 'آيو':'https://space.jpl.nasa.gov/tmaps/pix/jup1vss2.jpg',
- 'أوروبا':'https://space.jpl.nasa.gov/tmaps/pix/jup2vss2.jpg',
- 'غانيميد':'https://space.jpl.nasa.gov/tmaps/pix/jup3vss2.jpg',
- 'كاليستو':'https://space.jpl.nasa.gov/tmaps/pix/jup4vss2.jpg',
+ 'آيو':'./assets/textures/io.jpg',
+ 'أوروبا':'./assets/textures/europa.jpg',
+ 'غانيميد':'./assets/textures/ganymede.jpg',
+ 'كاليستو':'./assets/textures/callisto.jpg',
  'إنسيلادوس':'https://space.jpl.nasa.gov/tmaps/pix/sat2vss2.jpg',
  'ريا':'https://space.jpl.nasa.gov/tmaps/pix/sat5vss2.jpg',
  'أرييل':'https://space.jpl.nasa.gov/tmaps/pix/ura1vuu2.jpg',
  'أومبريل':'https://space.jpl.nasa.gov/tmaps/pix/ura2vuu2.jpg',
  'تيتانيا':'https://space.jpl.nasa.gov/tmaps/pix/ura3vuu2.jpg',
  'أوبيرون':'https://space.jpl.nasa.gov/tmaps/pix/ura4vuu2.jpg',
- 'تريتون':'https://space.jpl.nasa.gov/tmaps/pix/nep1vuu2.jpg'
+ 'تريتون':'./assets/textures/triton.jpg'
 };
 function addNaturalMoon(parentName,name,desc,radius,orbitalRadius,color,diameter,periodDays,distanceLabel,inclinationDeg=0,retrograde=false){
  const parent=objects.find(o=>o.name===parentName);if(!parent)return;
