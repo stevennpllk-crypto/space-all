@@ -138,7 +138,7 @@ try {
   }, null, 2));
   await context.close();
 } catch (error) {
-  console.error(JSON.stringify({ result: 'FAIL', message: error.message, uncaughtErrors: errors, failedRequests }, null, 2));
+  console.error(JSON.stringify({ result: 'FAIL', message: error.message, uncaughtErrors: errors, localTextureResponses, failedRequests }, null, 2));
   process.exitCode = 1;
 } finally {
   await browser.close();
