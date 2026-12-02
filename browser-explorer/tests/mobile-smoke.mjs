@@ -62,6 +62,14 @@ try {
   assert.equal(await lighting.getAttribute('aria-pressed'), 'true', 'High-contrast lighting must enable');
   await lighting.click();
   assert.equal(await lighting.getAttribute('aria-pressed'), 'false', 'Balanced lighting must restore');
+  await page.locator('#navObjects').click();
+  assert.equal(await page.locator('#navObjects').getAttribute('aria-pressed'), 'true');
+  await page.locator('.panel').waitFor({ state: 'visible' });
+  await page.locator('#navInfo').click();
+  assert.equal(await page.locator('#navInfo').getAttribute('aria-pressed'), 'true');
+  await page.locator('.panel').waitFor({ state: 'hidden' });
+  await page.locator('#navControls').click();
+  assert.equal(await page.locator('#navControls').getAttribute('aria-pressed'), 'true');
   const joystick = page.locator('#moveStick');
   await joystick.waitFor({ state: 'visible' });
   const stickBox = await joystick.boundingBox();
