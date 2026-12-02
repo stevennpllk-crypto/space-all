@@ -18,3 +18,14 @@ The maps for Io, Europa, Ganymede, Callisto, Titan, and Triton are attributed by
 - USGS Astrogeology: https://astrogeology.usgs.gov/
 
 The remaining moons continue to use their existing mission-map sources when available. No NASA endorsement is implied.
+
+
+## Additional Uranian and Saturnian moon maps
+
+Bundled 1024×512 mission-map derivatives for Enceladus, Rhea, Miranda, Ariel, Umbriel, Titania, and Oberon were prepared from NASA/JPL public-domain mission imagery (Voyager and Cassini) by the Solar_System_3D texture preparation pipeline. The pipeline records the source image identifiers, map-gap handling, colour adjustments, and longitude alignment:
+
+- Preparation script: https://github.com/Local-Equinox/Solar_System_3D/blob/f64f507af0c97d339fa859e3e2fea3ddda80ab6b/tools/prepare_moon_textures.py
+- Source maps: NASA/JPL-Caltech, Voyager and Cassini mission imagery (public domain)
+- Derivative source package: https://github.com/Local-Equinox/Solar_System_3D
+
+Some Voyager coverage gaps are filled with a flat mean colour rather than invented surface detail. No NASA endorsement is implied.
