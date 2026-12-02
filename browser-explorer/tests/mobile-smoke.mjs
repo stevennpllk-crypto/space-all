@@ -35,14 +35,25 @@ try {
   }, { timeout: 60000 });
 
   assert.equal(await page.locator('#objectName').textContent(), 'الشمس');
-  assert.ok(await page.locator('#planetList .planet').count() >= 9,
-    'The celestial-body list should contain the Sun and planets');
+  const allBodies = await page.locator('#planetList .planet').allTextContents();
+  assert.ok(allBodies.length >= 20,
+    'The celestial-body list should include planets and the documented moons');
 
   await page.locator('#objectSearch').fill('المريخ');
   const mars = page.locator('#planetList button[aria-label="انتقال إلى المريخ"]');
   await mars.waitFor({ state: 'visible', timeout: 10000 });
   await mars.click();
   await page.waitForFunction(() => document.querySelector('#objectName')?.textContent === 'المريخ');
+  const marsSelectionVerified = await page.locator('#objectName').textContent();
+  assert.equal(marsSelectionVerified, 'المريخ');
+
+  // Exercise every celestial body while remote texture hosts may be unavailable.
+  await page.locator('#objectSearch').fill('');
+  for (const name of allBodies) {
+    const bodyButton = page.locator('#planetList button').filter({ hasText: name }).first();
+    await bodyButton.click();
+    await page.waitForFunction(expected => document.querySelector('#objectName')?.textContent === expected, name);
+  }
 
   await page.locator('#pause').click();
   assert.match(await page.locator('#pause').textContent(), /استئناف/);
@@ -56,8 +67,11 @@ try {
     viewport: '393x852 mobile',
     httpStatus: response.status(),
     canvas: await page.locator('#scene canvas').evaluate(c => ({ width: c.width, height: c.height })),
-    bodySelection: await page.locator('#objectName').textContent(),
+    marsSelectionVerified,
+    celestialBodiesSelected: allBodies.length,
+    finalSelection: await page.locator('#objectName').textContent(),
     visibleBodyButtons: await page.locator('#planetList .planet:not([hidden])').count(),
+    externalAssetFailures,
     uncaughtErrors: errors,
     failedRequests
   }, null, 2));
