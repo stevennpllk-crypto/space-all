@@ -50,6 +50,7 @@ try {
   await page.locator('#home').click();
 
   assert.deepEqual(errors, [], 'No uncaught JavaScript exceptions should occur');
+  const externalAssetFailures = failedRequests.filter(item => !item.url.startsWith('http://127.0.0.1:4173/'));
   console.log(JSON.stringify({
     result: 'PASS',
     viewport: '393x852 mobile',
