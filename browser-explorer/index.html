@@ -168,7 +168,7 @@ function addNaturalMoon(parentName,name,desc,radius,orbitalRadius,color,diameter
  const pivot=new THREE.Group();pivot.rotation.z=THREE.MathUtils.degToRad(inclinationDeg);parent.mesh.add(pivot);
  const texture=makeSurfaceTexture(color,name);
  const material=new THREE.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.035,roughness:.96});
- const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,28,20),material);
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,lowPowerDevice?40:88,lowPowerDevice?28:56),material);
  mesh.position.set(orbitalRadius,0,0);pivot.add(mesh);
  moonOrbits.push({pivot,speed:.42*(27.3/periodDays),retrograde});
  const points=[];for(let j=0;j<=96;j++){const angle=j/96*Math.PI*2;points.push(new THREE.Vector3(Math.cos(angle)*orbitalRadius,0,Math.sin(angle)*orbitalRadius))}
