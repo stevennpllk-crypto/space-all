@@ -29,3 +29,13 @@ Bundled 1024×512 mission-map derivatives for Enceladus, Rhea, Miranda, Ariel, U
 - Derivative source package: https://github.com/Local-Equinox/Solar_System_3D
 
 Some Voyager coverage gaps are filled with a flat mean colour rather than invented surface detail. No NASA endorsement is implied.
+
+
+## Lunar elevation data
+
+`lunar_elevation.jpg` is the Lunar Orbiter Laser Altimeter (LOLA) global elevation map distributed by NASA Goddard Space Flight Center Scientific Visualization Studio. It is used as a non-colour displacement/height texture for lunar relief.
+
+- Source: https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_3_8bit.jpg
+- Mission/instrument: Lunar Reconnaissance Orbiter · LOLA
+- Credit: NASA/GSFC/LOLA
+- License: NASA public domain

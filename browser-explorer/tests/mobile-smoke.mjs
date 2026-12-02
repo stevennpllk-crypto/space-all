@@ -11,7 +11,7 @@ const expectedLocalTextures = [
   'sun.jpg', 'mercury.jpg', 'venus.jpg', 'earth.jpg', 'mars.jpg',
   'jupiter.jpg', 'saturn.jpg', 'uranus.jpg', 'neptune.jpg', 'moon.jpg',
   'io.jpg', 'europa.jpg', 'ganymede.jpg', 'callisto.jpg', 'titan.jpg', 'triton.jpg',
-  'enceladus.jpg', 'rhea.jpg', 'miranda.jpg', 'ariel.jpg', 'umbriel.jpg', 'titania.jpg', 'oberon.jpg'
+  'enceladus.jpg', 'rhea.jpg', 'miranda.jpg', 'ariel.jpg', 'umbriel.jpg', 'titania.jpg', 'oberon.jpg', 'lunar_elevation.jpg'
 ];
 const localTextureResponses = [];
 try {
