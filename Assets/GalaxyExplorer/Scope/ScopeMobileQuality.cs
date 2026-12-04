@@ -31,6 +31,7 @@ namespace GalaxyExplorer.Scope
                     QualitySettings.SetQualityLevel(0, true);
                     QualitySettings.shadows = ShadowQuality.Disable;
                     QualitySettings.antiAliasing = 0;
+                    QualitySettings.globalTextureMipmapLimit = 2;
                     QualitySettings.pixelLightCount = 1;
                     Application.targetFrameRate = 30;
                     CurrentPresetLabel = "Low • 30 FPS cap";
@@ -42,6 +43,7 @@ namespace GalaxyExplorer.Scope
                     QualitySettings.shadows = ShadowQuality.HardOnly;
                     QualitySettings.shadowResolution = ShadowResolution.Low;
                     QualitySettings.antiAliasing = 0;
+                    QualitySettings.globalTextureMipmapLimit = 1;
                     QualitySettings.pixelLightCount = 2;
                     Application.targetFrameRate = 45;
                     CurrentPresetLabel = "Medium • 45 FPS cap";
@@ -53,6 +55,7 @@ namespace GalaxyExplorer.Scope
                     QualitySettings.shadows = ShadowQuality.All;
                     QualitySettings.shadowResolution = ShadowResolution.Medium;
                     QualitySettings.antiAliasing = 2;
+                    QualitySettings.globalTextureMipmapLimit = 0;
                     QualitySettings.pixelLightCount = 4;
                     Application.targetFrameRate = 60;
                     CurrentPresetLabel = "High • 60 FPS cap";
