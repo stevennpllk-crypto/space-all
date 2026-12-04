@@ -50,6 +50,7 @@ namespace GalaxyExplorer.Scope
         private readonly List<BodyView> bodies = new List<BodyView>();
         private BodyView selected;
         private NaturalSatelliteSystem satelliteSystem;
+        private ScopeMobileQuality mobileQuality;
         private Material lineMaterial;
         private Material starMaterial;
         private Mesh starfieldMesh;
@@ -127,6 +128,9 @@ namespace GalaxyExplorer.Scope
 
         private void BuildScene()
         {
+            mobileQuality = GetComponent<ScopeMobileQuality>();
+            if (mobileQuality == null) mobileQuality = gameObject.AddComponent<ScopeMobileQuality>();
+            mobileQuality.ApplyRecommendedPreset();
             CreateLighting();
             CreateStarfield();
             if (GetComponent<DeepSpaceNebulaBackdrop>() == null)
@@ -408,7 +412,7 @@ namespace GalaxyExplorer.Scope
             }
 
             float rightX = Screen.width / scale - 190f;
-            GUI.Box(new Rect(rightX, 18, 170, 184), GUIContent.none, panelStyle);
+            GUI.Box(new Rect(rightX, 18, 170, 264), GUIContent.none, panelStyle);
             GUI.Label(new Rect(rightX + 12, 28, 150, 24), "SIMULATION", smallStyle);
             if (GUI.Button(new Rect(rightX + 12, 58, 146, 30), paused ? "Resume" : "Pause"))
                 paused = !paused;
@@ -419,6 +423,15 @@ namespace GalaxyExplorer.Scope
             if (GUI.Button(new Rect(rightX + 12, 130, 146, 26), "Reset speed"))
                 simulationSpeed = 1f;
             GUI.Label(new Rect(rightX + 12, 158, 146, 20), "Speed: " + simulationSpeed.ToString("0.##") + "x", smallStyle);
+            GUI.Label(new Rect(rightX + 12, 184, 146, 20), "GRAPHICS", smallStyle);
+            if (GUI.Button(new Rect(rightX + 12, 208, 44, 28), "Low") && mobileQuality != null)
+                mobileQuality.ApplyPreset(ScopeMobileQuality.Preset.Low);
+            if (GUI.Button(new Rect(rightX + 62, 208, 44, 28), "Med") && mobileQuality != null)
+                mobileQuality.ApplyPreset(ScopeMobileQuality.Preset.Medium);
+            if (GUI.Button(new Rect(rightX + 112, 208, 46, 28), "High") && mobileQuality != null)
+                mobileQuality.ApplyPreset(ScopeMobileQuality.Preset.High);
+            GUI.Label(new Rect(rightX + 12, 238, 146, 20),
+                mobileQuality != null ? mobileQuality.CurrentPresetLabel : "Default", smallStyle);
 
             GUI.Label(new Rect(20, Screen.height / scale - 38, 520, 24),
                 "Drag: orbit  •  Right drag: pan  •  WASD: fly  •  Wheel / pinch: zoom", smallStyle);
