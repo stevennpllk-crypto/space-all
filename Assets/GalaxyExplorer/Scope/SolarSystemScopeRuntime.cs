@@ -96,7 +96,7 @@ namespace GalaxyExplorer.Scope
         private void Update()
         {
             if (satelliteSystem != null)
-                satelliteSystem.SetSimulationState(paused, simulationSpeed);
+                satelliteSystem.SetSimulationState(paused || !animateOrbits, simulationSpeed);
 
             if (!paused && animateOrbits)
             {
