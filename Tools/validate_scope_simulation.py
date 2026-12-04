@@ -20,6 +20,24 @@ if planet_count != 8:
 if 'direction * 360f * Time.deltaTime * 24f / spinHours' in source:
     raise SystemExit("Axial rotation still uses real time instead of the shared simulation clock.")
 
+SATELLITES = ROOT / "Assets/GalaxyExplorer/Scope/NaturalSatelliteSystem.cs"
+satellites = SATELLITES.read_text(encoding="utf-8")
+
+satellite_checks = [
+    "SetSimulationState(bool isPaused, float speed)",
+    "simulationPaused = isPaused;",
+    "simulationSpeed = Mathf.Max(0f, speed);",
+    "if (!animate || simulationPaused) return;",
+]
+for fragment in satellite_checks:
+    if fragment not in satellites:
+        raise SystemExit(f"Satellite clock check failed: missing {fragment!r}")
+
+if "satelliteSystem.SetSimulationState(paused, simulationSpeed);" not in source:
+    raise SystemExit("Runtime does not pass pause/speed state to the satellite system.")
+if '"Slower"' not in source or '"Faster"' not in source:
+    raise SystemExit("Simulation speed controls are missing.")
+
 # At the default 12 simulated days per real second, Earth should spin
 # approximately 12 rotations per second (23.934-hour sidereal day).
 simulated_days_per_second = 12.0
