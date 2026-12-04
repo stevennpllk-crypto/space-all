@@ -105,7 +105,7 @@ namespace GalaxyExplorer.Scope
                     if (spinHours > 0.01f)
                     {
                         float direction = body.data.rotationHours < 0f ? -1f : 1f;
-                        body.transform.Rotate(Vector3.up, direction * 360f * Time.deltaTime * 24f / spinHours,
+                        body.transform.Rotate(Vector3.up, direction * 360f * dayStep * 24f / spinHours,
                             Space.Self);
                     }
                 }
