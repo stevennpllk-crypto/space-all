@@ -33,8 +33,8 @@ for fragment in satellite_checks:
     if fragment not in satellites:
         raise SystemExit(f"Satellite clock check failed: missing {fragment!r}")
 
-if "satelliteSystem.SetSimulationState(paused, simulationSpeed);" not in source:
-    raise SystemExit("Runtime does not pass pause/speed state to the satellite system.")
+if "satelliteSystem.SetSimulationState(paused || !animateOrbits, simulationSpeed);" not in source:
+    raise SystemExit("Runtime does not pass global pause/animation and speed state to the satellite system.")
 if '"Slower"' not in source or '"Faster"' not in source:
     raise SystemExit("Simulation speed controls are missing.")
 
