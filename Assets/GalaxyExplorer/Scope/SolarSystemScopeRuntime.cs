@@ -49,6 +49,7 @@ namespace GalaxyExplorer.Scope
 
         private readonly List<BodyView> bodies = new List<BodyView>();
         private BodyView selected;
+        private NaturalSatelliteSystem satelliteSystem;
         private Material lineMaterial;
         private Material starMaterial;
         private Mesh starfieldMesh;
@@ -94,6 +95,9 @@ namespace GalaxyExplorer.Scope
 
         private void Update()
         {
+            if (satelliteSystem != null)
+                satelliteSystem.SetSimulationState(paused, simulationSpeed);
+
             if (!paused && animateOrbits)
             {
                 float dayStep = Time.deltaTime * simulationSpeed * 12f;
@@ -144,6 +148,7 @@ namespace GalaxyExplorer.Scope
             // Add the major natural satellites after their parent planets exist.
             if (GetComponent<NaturalSatelliteSystem>() == null)
                 gameObject.AddComponent<NaturalSatelliteSystem>();
+            satelliteSystem = GetComponent<NaturalSatelliteSystem>();
 
             // Add subtle atmosphere and cloud shells after all planetary meshes exist.
             if (GetComponent<PlanetAtmosphereEffects>() == null)
@@ -403,12 +408,17 @@ namespace GalaxyExplorer.Scope
             }
 
             float rightX = Screen.width / scale - 190f;
-            GUI.Box(new Rect(rightX, 18, 170, 130), GUIContent.none, panelStyle);
+            GUI.Box(new Rect(rightX, 18, 170, 184), GUIContent.none, panelStyle);
             GUI.Label(new Rect(rightX + 12, 28, 150, 24), "SIMULATION", smallStyle);
             if (GUI.Button(new Rect(rightX + 12, 58, 146, 30), paused ? "Resume" : "Pause"))
                 paused = !paused;
-            if (GUI.Button(new Rect(rightX + 12, 94, 146, 30), "Reset speed"))
+            if (GUI.Button(new Rect(rightX + 12, 94, 70, 30), "Slower"))
+                simulationSpeed = Mathf.Max(0.05f, simulationSpeed * 0.5f);
+            if (GUI.Button(new Rect(rightX + 88, 94, 70, 30), "Faster"))
+                simulationSpeed = Mathf.Min(100f, simulationSpeed * 2f);
+            if (GUI.Button(new Rect(rightX + 12, 130, 146, 26), "Reset speed"))
                 simulationSpeed = 1f;
+            GUI.Label(new Rect(rightX + 12, 158, 146, 20), "Speed: " + simulationSpeed.ToString("0.##") + "x", smallStyle);
 
             GUI.Label(new Rect(20, Screen.height / scale - 38, 520, 24),
                 "Drag: orbit  •  Right drag: pan  •  WASD: fly  •  Wheel / pinch: zoom", smallStyle);
