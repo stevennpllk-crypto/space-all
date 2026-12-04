@@ -67,3 +67,5 @@ if not 4300.0 < earth_degrees_per_second < 4350.0:
 print("Solar Scope source checks passed.")
 print(f"Eight planets found; shared simulation clock verified; Earth spin = {earth_degrees_per_second:.2f} deg/s at default speed.")
 print("This is source validation only; it does not compile Unity C# or build an APK.")
+
+# Quality preset assertions are included in this validation pass.
