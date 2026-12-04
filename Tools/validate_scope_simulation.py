@@ -38,6 +38,24 @@ if "satelliteSystem.SetSimulationState(paused || !animateOrbits, simulationSpeed
 if '"Slower"' not in source or '"Faster"' not in source:
     raise SystemExit("Simulation speed controls are missing.")
 
+
+QUALITY = ROOT / "Assets/GalaxyExplorer/Scope/ScopeMobileQuality.cs"
+quality = QUALITY.read_text(encoding="utf-8")
+for fragment in [
+    "ApplyRecommendedPreset()",
+    "Application.isMobilePlatform ? Preset.Low : Preset.Medium",
+    "QualitySettings.shadows = ShadowQuality.Disable;",
+    "Application.targetFrameRate = 30;",
+    "Application.targetFrameRate = 45;",
+    "Application.targetFrameRate = 60;",
+]:
+    if fragment not in quality:
+        raise SystemExit(f"Mobile quality check failed: missing {fragment!r}")
+
+for fragment in ['"GRAPHICS"', '"Low"', '"Med"', '"High"', "mobileQuality.ApplyPreset"]:
+    if fragment not in source:
+        raise SystemExit(f"Quality HUD check failed: missing {fragment!r}")
+
 # At the default 12 simulated days per real second, Earth should spin
 # approximately 12 rotations per second (23.934-hour sidereal day).
 simulated_days_per_second = 12.0
