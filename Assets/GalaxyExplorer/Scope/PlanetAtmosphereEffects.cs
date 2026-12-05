@@ -41,6 +41,8 @@ namespace GalaxyExplorer.Scope
         [SerializeField, Range(1.005f, 1.08f)] private float cloudScale = 1.018f;
         [SerializeField] private bool animateClouds = true;
         [SerializeField, Min(0f)] private float cloudRotationSpeed = 2.2f;
+        private bool simulationPaused;
+        private float simulationSpeed = 1f;
 
         private readonly List<Transform> cloudLayers = new List<Transform>();
         private readonly List<Material> ownedMaterials = new List<Material>();
@@ -63,12 +65,19 @@ namespace GalaxyExplorer.Scope
             }
         }
 
+        public void SetSimulationState(bool isPaused, float speed)
+        {
+            simulationPaused = isPaused;
+            simulationSpeed = Mathf.Max(0f, speed);
+        }
+
         private void Update()
         {
-            if (!animateClouds) return;
+            if (!animateClouds || simulationPaused) return;
+            float cloudStep = cloudRotationSpeed * Time.deltaTime * simulationSpeed;
             foreach (Transform clouds in cloudLayers)
                 if (clouds != null)
-                    clouds.Rotate(Vector3.up, cloudRotationSpeed * Time.deltaTime, Space.Self);
+                    clouds.Rotate(Vector3.up, cloudStep, Space.Self);
         }
 
         private Transform CreateShell(Transform planet, string objectName, float scale, Color tint, bool clouds)

@@ -49,6 +49,9 @@ namespace GalaxyExplorer.Scope
 
         private readonly List<BodyView> bodies = new List<BodyView>();
         private BodyView selected;
+        private NaturalSatelliteSystem satelliteSystem;
+        private ScopeMobileQuality mobileQuality;
+        private PlanetAtmosphereEffects atmosphereEffects;
         private Material lineMaterial;
         private Material starMaterial;
         private Mesh starfieldMesh;
@@ -94,6 +97,11 @@ namespace GalaxyExplorer.Scope
 
         private void Update()
         {
+            if (satelliteSystem != null)
+                satelliteSystem.SetSimulationState(paused || !animateOrbits, simulationSpeed);
+            if (atmosphereEffects != null)
+                atmosphereEffects.SetSimulationState(paused || !animateOrbits, simulationSpeed);
+
             if (!paused && animateOrbits)
             {
                 float dayStep = Time.deltaTime * simulationSpeed * 12f;
@@ -105,7 +113,7 @@ namespace GalaxyExplorer.Scope
                     if (spinHours > 0.01f)
                     {
                         float direction = body.data.rotationHours < 0f ? -1f : 1f;
-                        body.transform.Rotate(Vector3.up, direction * 360f * Time.deltaTime * 24f / spinHours,
+                        body.transform.Rotate(Vector3.up, direction * 360f * dayStep * 24f / spinHours,
                             Space.Self);
                     }
                 }
@@ -123,6 +131,9 @@ namespace GalaxyExplorer.Scope
 
         private void BuildScene()
         {
+            mobileQuality = GetComponent<ScopeMobileQuality>();
+            if (mobileQuality == null) mobileQuality = gameObject.AddComponent<ScopeMobileQuality>();
+            mobileQuality.ApplyRecommendedPreset();
             CreateLighting();
             CreateStarfield();
             if (GetComponent<DeepSpaceNebulaBackdrop>() == null)
@@ -144,10 +155,12 @@ namespace GalaxyExplorer.Scope
             // Add the major natural satellites after their parent planets exist.
             if (GetComponent<NaturalSatelliteSystem>() == null)
                 gameObject.AddComponent<NaturalSatelliteSystem>();
+            satelliteSystem = GetComponent<NaturalSatelliteSystem>();
 
             // Add subtle atmosphere and cloud shells after all planetary meshes exist.
             if (GetComponent<PlanetAtmosphereEffects>() == null)
                 gameObject.AddComponent<PlanetAtmosphereEffects>();
+            atmosphereEffects = GetComponent<PlanetAtmosphereEffects>();
 
             // Generate deterministic, lightweight surface color maps for each planet.
             if (GetComponent<PlanetSurfaceTextures>() == null)
@@ -403,12 +416,26 @@ namespace GalaxyExplorer.Scope
             }
 
             float rightX = Screen.width / scale - 190f;
-            GUI.Box(new Rect(rightX, 18, 170, 130), GUIContent.none, panelStyle);
+            GUI.Box(new Rect(rightX, 18, 170, 264), GUIContent.none, panelStyle);
             GUI.Label(new Rect(rightX + 12, 28, 150, 24), "SIMULATION", smallStyle);
             if (GUI.Button(new Rect(rightX + 12, 58, 146, 30), paused ? "Resume" : "Pause"))
                 paused = !paused;
-            if (GUI.Button(new Rect(rightX + 12, 94, 146, 30), "Reset speed"))
+            if (GUI.Button(new Rect(rightX + 12, 94, 70, 30), "Slower"))
+                simulationSpeed = Mathf.Max(0.05f, simulationSpeed * 0.5f);
+            if (GUI.Button(new Rect(rightX + 88, 94, 70, 30), "Faster"))
+                simulationSpeed = Mathf.Min(100f, simulationSpeed * 2f);
+            if (GUI.Button(new Rect(rightX + 12, 130, 146, 26), "Reset speed"))
                 simulationSpeed = 1f;
+            GUI.Label(new Rect(rightX + 12, 158, 146, 20), "Speed: " + simulationSpeed.ToString("0.##") + "x", smallStyle);
+            GUI.Label(new Rect(rightX + 12, 184, 146, 20), "GRAPHICS", smallStyle);
+            if (GUI.Button(new Rect(rightX + 12, 208, 44, 28), "Low") && mobileQuality != null)
+                mobileQuality.ApplyPreset(ScopeMobileQuality.Preset.Low);
+            if (GUI.Button(new Rect(rightX + 62, 208, 44, 28), "Med") && mobileQuality != null)
+                mobileQuality.ApplyPreset(ScopeMobileQuality.Preset.Medium);
+            if (GUI.Button(new Rect(rightX + 112, 208, 46, 28), "High") && mobileQuality != null)
+                mobileQuality.ApplyPreset(ScopeMobileQuality.Preset.High);
+            GUI.Label(new Rect(rightX + 12, 238, 146, 20),
+                mobileQuality != null ? mobileQuality.CurrentPresetLabel : "Default", smallStyle);
 
             GUI.Label(new Rect(20, Screen.height / scale - 38, 520, 24),
                 "Drag: orbit  •  Right drag: pan  •  WASD: fly  •  Wheel / pinch: zoom", smallStyle);

@@ -1,0 +1,31 @@
+name: Solar System Scope validation
+
+on:
+  push:
+    paths:
+      - "Assets/GalaxyExplorer/Scope/**"
+      - "Tools/validate_scope_simulation.py"
+      - ".github/workflows/solar-scope-validation.yml"
+  pull_request:
+    paths:
+      - "Assets/GalaxyExplorer/Scope/**"
+      - "Tools/validate_scope_simulation.py"
+      - ".github/workflows/solar-scope-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-simulation:
+    name: Validate orbital and axial time mapping
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate Solar Scope simulation timing
+        run: python Tools/validate_scope_simulation.py

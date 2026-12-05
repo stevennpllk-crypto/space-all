@@ -54,6 +54,7 @@ namespace GalaxyExplorer.Scope
         [SerializeField] private bool animate = true;
         [SerializeField] private bool showOrbitPaths = true;
         [SerializeField, Min(0f)] private float simulationSpeed = 1f;
+        private bool simulationPaused;
 
         private readonly List<SatelliteView> views = new List<SatelliteView>();
         private readonly List<Material> satelliteMaterials = new List<Material>();
@@ -112,9 +113,15 @@ namespace GalaxyExplorer.Scope
             }
         }
 
+        public void SetSimulationState(bool isPaused, float speed)
+        {
+            simulationPaused = isPaused;
+            simulationSpeed = Mathf.Max(0f, speed);
+        }
+
         private void Update()
         {
-            if (!animate) return;
+            if (!animate || simulationPaused) return;
             float simulatedDays = Time.deltaTime * simulationSpeed * 12f;
             foreach (SatelliteView view in views)
             {
