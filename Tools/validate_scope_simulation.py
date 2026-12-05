@@ -59,6 +59,19 @@ for fragment in ['"GRAPHICS"', '"Low"', '"Med"', '"High"', "mobileQuality.ApplyP
     if fragment not in source:
         raise SystemExit(f"Quality HUD check failed: missing {fragment!r}")
 
+ATMOSPHERE = ROOT / "Assets/GalaxyExplorer/Scope/PlanetAtmosphereEffects.cs"
+atmosphere = ATMOSPHERE.read_text(encoding="utf-8")
+for fragment in [
+    "SetSimulationState(bool isPaused, float speed)",
+    "if (!animateClouds || simulationPaused) return;",
+    "cloudRotationSpeed * Time.deltaTime * simulationSpeed",
+]:
+    if fragment not in atmosphere:
+        raise SystemExit(f"Atmosphere clock check failed: missing {fragment!r}")
+
+if "atmosphereEffects.SetSimulationState(paused || !animateOrbits, simulationSpeed);" not in source:
+    raise SystemExit("Runtime does not pass shared pause/speed state to atmospheric cloud animation.")
+
 # At the default 12 simulated days per real second, Earth should spin
 # approximately 12 rotations per second (23.934-hour sidereal day).
 simulated_days_per_second = 12.0
