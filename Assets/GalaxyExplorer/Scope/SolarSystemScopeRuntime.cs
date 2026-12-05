@@ -51,6 +51,7 @@ namespace GalaxyExplorer.Scope
         private BodyView selected;
         private NaturalSatelliteSystem satelliteSystem;
         private ScopeMobileQuality mobileQuality;
+        private PlanetAtmosphereEffects atmosphereEffects;
         private Material lineMaterial;
         private Material starMaterial;
         private Mesh starfieldMesh;
@@ -98,6 +99,8 @@ namespace GalaxyExplorer.Scope
         {
             if (satelliteSystem != null)
                 satelliteSystem.SetSimulationState(paused || !animateOrbits, simulationSpeed);
+            if (atmosphereEffects != null)
+                atmosphereEffects.SetSimulationState(paused || !animateOrbits, simulationSpeed);
 
             if (!paused && animateOrbits)
             {
@@ -157,6 +160,7 @@ namespace GalaxyExplorer.Scope
             // Add subtle atmosphere and cloud shells after all planetary meshes exist.
             if (GetComponent<PlanetAtmosphereEffects>() == null)
                 gameObject.AddComponent<PlanetAtmosphereEffects>();
+            atmosphereEffects = GetComponent<PlanetAtmosphereEffects>();
 
             // Generate deterministic, lightweight surface color maps for each planet.
             if (GetComponent<PlanetSurfaceTextures>() == null)
