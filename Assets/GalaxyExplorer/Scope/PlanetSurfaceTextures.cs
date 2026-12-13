@@ -4,8 +4,9 @@ using UnityEngine;
 namespace GalaxyExplorer.Scope
 {
     /// <summary>
-    /// Builds lightweight deterministic color maps for the procedural planet spheres.
-    /// These are illustrative procedural maps, not scientific elevation or satellite datasets.
+    /// Applies bundled, attributed planetary maps when available and falls back
+    /// to deterministic procedural maps when a body has no source image.
+    /// Maps are loaded from Resources so the built app works offline.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlanetSurfaceTextures : MonoBehaviour
@@ -26,23 +27,29 @@ namespace GalaxyExplorer.Scope
                 Renderer renderer = body.GetComponent<Renderer>();
                 if (renderer == null) continue;
 
-                Texture2D map = BuildMap(bodyName);
-                ownedTextures.Add(map);
-
-                // The scope runtime creates one unique material per planet and owns its lifetime.
-                // Use sharedMaterial to avoid silently cloning another material instance.
                 Material material = renderer.sharedMaterial;
                 if (material == null) continue;
-                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", map);
-                if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", map);
-                material.mainTexture = map;
+
+                Texture2D sourceMap = Resources.Load<Texture2D>("PlanetTextures/" + bodyName.ToLowerInvariant());
+                if (sourceMap == null)
+                {
+                    sourceMap = BuildMap(bodyName);
+                    ownedTextures.Add(sourceMap);
+                    Debug.LogWarning("No bundled source map found for " + bodyName +
+                                     "; using the procedural visual fallback.");
+                }
+
+                // The runtime creates a unique material per planet.
+                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", sourceMap);
+                if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", sourceMap);
+                material.mainTexture = sourceMap;
             }
         }
 
         private Texture2D BuildMap(string bodyName)
         {
             Texture2D texture = new Texture2D(textureWidth, textureHeight, TextureFormat.RGBA32, true);
-            texture.name = bodyName + " Procedural Color Map";
+            texture.name = bodyName + " Procedural Fallback Map";
             texture.wrapMode = TextureWrapMode.Repeat;
             texture.filterMode = FilterMode.Bilinear;
             texture.anisoLevel = 2;
@@ -97,8 +104,6 @@ namespace GalaxyExplorer.Scope
             return texture;
         }
 
-        // Sample longitude on a circle so the left and right edges of the
-        // equirectangular map meet without a visible procedural texture seam.
         private float FractalWrapped(float u, float v, float longitudeScale, float latitudeScale, int octaves)
         {
             float angle = u * Mathf.PI * 2f;
@@ -160,9 +165,7 @@ namespace GalaxyExplorer.Scope
         private static Transform FindBody(Transform root, string name)
         {
             foreach (Transform child in root)
-            {
                 if (child.name == name) return child;
-            }
             return null;
         }
 
