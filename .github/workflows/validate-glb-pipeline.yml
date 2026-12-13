@@ -1,0 +1,40 @@
+name: Validate scientific GLB pipeline
+
+on:
+  push:
+    branches:
+      - rebuild/real-glb-celestial-assets
+    paths:
+      - "ASSET_PIPELINE/**"
+      - "tools/**"
+      - ".github/workflows/validate-glb-pipeline.yml"
+  pull_request:
+    paths:
+      - "ASSET_PIPELINE/**"
+      - "tools/**"
+      - ".github/workflows/validate-glb-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python pipeline tools
+        run: python -m compileall -q tools
+      - name: Validate celestial catalog
+        run: python tools/validate_asset_catalog.py
+      - name: Validate required pipeline contracts
+        run: |
+          test -s tools/build_dem_glb.py
+          test -s tools/prepare_planet_rasters.py
+          test -s ASSET_PIPELINE/earth_provenance.template.json
+          grep -q "NOAA National Centers" ASSET_PIPELINE/README.md
+          grep -q "NASA Blue Marble" ASSET_PIPELINE/README.md
+          grep -q "native Unity 6" ASSET_PIPELINE/TECHNICAL_ARCHITECTURE.md
