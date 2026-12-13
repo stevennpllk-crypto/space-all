@@ -19,10 +19,15 @@ This branch restarts development from the asset foundation. The previous WebView
 3. Small bodies: selected asteroids, comets, and irregular moons, using measured shape models where published.
 4. Expand the catalog only when data provenance and a usable model exist. "All objects in the universe" is not a finite deliverable; the first complete target is the catalogued Solar System.
 
+## Initial primary data sources
+- Earth global elevation: NOAA ETOPO 2022, 15 arc-second global relief model. The official NCEI product page provides GeoTIFF and NetCDF products and its required citation: https://www.ncei.noaa.gov/products/etopo-global-relief-model . ETOPO 2022 integrates topography and bathymetry and provides Ice Surface and Bedrock variants. The selected variant and vertical datum must be recorded per build.
+- Earth visible albedo: NASA Blue Marble global imagery. NASA documents global true-colour imagery and high-resolution downloads up to 21,600 pixels across: https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/ . Select a cloud-free surface product for the base albedo; clouds and city lights must remain separate optional layers.
+- These sources are the starting datasets, not permission to omit attribution or product-specific terms. Preserve source IDs, exact product URLs, versions, access date, and processing history in the provenance sidecar.
+
 ## Asset production pipeline
-1. Discover primary-source imagery, DEMs, shape models, and physical parameters.
+1. Discover primary-source imagery, DEMs, shape models, and physical parameters. For Earth, begin with NOAA ETOPO 2022 elevation and NASA Blue Marble surface imagery.
 2. Normalize coordinate systems, units, map projection, longitude convention, and north direction.
-3. Build mesh from a published shape model or a georeferenced elevation model. For bodies without shape data, use an explicitly labelled reference ellipsoid.
+3. Build mesh from a published shape model or a georeferenced elevation model. Use an oblate reference ellipsoid where appropriate (Earth is not a perfect sphere). For bodies without shape data, use an explicitly labelled reference ellipsoid.
 4. Build PBR material maps from scientific products; keep color/albedo distinct from elevation and normals.
 5. Export GLB with named nodes, correct units metadata, texture references embedded, and a provenance JSON sidecar.
 6. Run glTF Validator, automated metadata checks, mesh/texture budget checks, and a deterministic preview render.
