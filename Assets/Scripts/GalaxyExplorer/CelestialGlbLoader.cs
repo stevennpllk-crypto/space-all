@@ -33,6 +33,9 @@ namespace GalaxyExplorer
             {
                 if (activeImport != null)
                 {
+                    for (var i = transform.childCount - 1; i >= 0; i--)
+                        Destroy(transform.GetChild(i).gameObject);
+
                     activeImport.Dispose();
                     activeImport = null;
                 }
