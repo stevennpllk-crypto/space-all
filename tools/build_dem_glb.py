@@ -3,11 +3,12 @@
 Build a scientific planetary GLB from an equirectangular elevation raster and albedo image.
 Run with Blender:
   blender -b -P tools/build_dem_glb.py -- \
-    --body earth --radius-m 6371008.8 \
-    --heightmap assets/source/earth/elevation.tif \
-    --albedo assets/source/earth/albedo.jpg \
+    --body earth --equatorial-radius-m 6378137 --polar-radius-m 6356752.3142 \
+    --heightmap assets/work/earth/earth_height_16.png \
+    --albedo assets/work/earth/earth_albedo.png \
     --output assets/glb/earth/earth.glb \
     --metadata assets/metadata/earth.json \
+    --source-record assets/work/earth/earth_source_record.json \
     --height-scale 1.0 --segments 2048 --rings 1024
 
 The elevation raster must be global equirectangular (longitude 0..360, latitude +90..-90).
