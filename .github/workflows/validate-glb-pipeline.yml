@@ -38,3 +38,6 @@ jobs:
           grep -q "NOAA ETOPO 2022" ASSET_PIPELINE/README.md
           grep -q "NASA Blue Marble" ASSET_PIPELINE/README.md
           grep -q "native Unity 6" ASSET_PIPELINE/TECHNICAL_ARCHITECTURE.md
+          grep -q '"com.unity.cloud.gltfast": "6.21.0"' Packages/manifest.json
+          grep -q 'class CelestialGlbLoader' Assets/Scripts/GalaxyExplorer/CelestialGlbLoader.cs
+          grep -q '"glTFast"' Assets/Scripts/GalaxyExplorer/GalaxyExplorer.Runtime.asmdef
