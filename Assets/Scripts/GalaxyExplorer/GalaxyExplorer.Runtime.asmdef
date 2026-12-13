@@ -1,7 +1,9 @@
 {
   "name": "GalaxyExplorer.Runtime",
   "rootNamespace": "GalaxyExplorer",
-  "references": [],
+  "references": [
+    "glTFast"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
