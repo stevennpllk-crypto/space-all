@@ -29,8 +29,8 @@ jobs:
       - name: Bundle the pinned Three.js module for offline-safe local hosting
         run: |
           mkdir -p browser-explorer/vendor
-          curl --fail --location --retry 3 --retry-delay 2 \\
-            https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js \\
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js \
             --output browser-explorer/vendor/three.module.js
           test -s browser-explorer/vendor/three.module.js
       - name: Upload site
