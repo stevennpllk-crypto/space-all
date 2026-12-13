@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build a spherical-body GLB from an equirectangular elevation raster and albedo image.
+Build a scientific planetary GLB from an equirectangular elevation raster and albedo image.
 Run with Blender:
   blender -b -P tools/build_dem_glb.py -- \
     --body earth --radius-m 6371008.8 \
@@ -33,8 +33,8 @@ def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--body", required=True)
     p.add_argument("--radius-m", type=float, default=None, help="Fallback spherical radius in metres")
-p.add_argument("--equatorial-radius-m", type=float, default=None)
-p.add_argument("--polar-radius-m", type=float, default=None)
+    p.add_argument("--equatorial-radius-m", type=float, default=None)
+    p.add_argument("--polar-radius-m", type=float, default=None)
     p.add_argument("--heightmap", required=True)
     p.add_argument("--albedo", required=True)
     p.add_argument("--output", required=True)
