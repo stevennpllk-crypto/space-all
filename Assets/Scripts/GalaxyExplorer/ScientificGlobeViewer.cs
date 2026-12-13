@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -26,8 +25,6 @@ namespace GalaxyExplorer
         private float pitch = 12f;
         private float cameraDistance;
         private string status = "Preparing scientific Earth model...";
-        private bool isReady;
-        private Vector2 previousTouch;
         private float previousPinchDistance;
 
         private async void Start()
@@ -47,8 +44,8 @@ namespace GalaxyExplorer
 
             var uri = BuildStreamingAssetsUri(bodyFile);
             status = "Loading scientific GLB: " + bodyFile;
-            isReady = await LoadBodyAsync(uri);
-            status = isReady
+            var loaded = await LoadBodyAsync(uri);
+            status = loaded
                 ? "Earth GLB loaded. Drag to rotate; pinch to zoom."
                 : "GLB load failed. Check StreamingAssets/ScientificBodies/earth.glb and Logcat.";
         }
@@ -68,7 +65,7 @@ namespace GalaxyExplorer
 
         private static string BuildStreamingAssetsUri(string relativePath)
         {
-            var normalized = (relativePath ?? string.Empty).Replace('\\\\', '/').TrimStart('/');
+            var normalized = (relativePath ?? string.Empty).Replace('\\', '/').TrimStart('/');
             return Application.streamingAssetsPath.TrimEnd('/') + "/" + normalized;
         }
 
