@@ -410,8 +410,10 @@ namespace GalaxyExplorer.Scope
             if (GUI.Button(new Rect(rightX + 12, 94, 146, 30), "Reset speed"))
                 simulationSpeed = 1f;
 
-            GUI.Label(new Rect(20, Screen.height / scale - 38, 520, 24),
+            GUI.Label(new Rect(20, Screen.height / scale - 38, 680, 22),
                 "Drag: orbit  •  Right drag: pan  •  WASD: fly  •  Wheel / pinch: zoom", smallStyle);
+            GUI.Label(new Rect(20, Screen.height / scale - 18, 760, 18),
+                "Planet maps: Solar System Scope (CC BY 4.0)  •  Satellite maps: NASA / JPL / USGS", smallStyle);
 
             // IMGUI state is shared by OnGUI callbacks; restore the caller's matrix
             // so other catalogs are not unintentionally scaled or offset.
