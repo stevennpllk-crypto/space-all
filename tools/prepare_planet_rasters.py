@@ -10,6 +10,9 @@ Outputs:
   - equirectangular albedo PNG with the same pixel grid.
   - a provenance JSON with physical elevation range and source records.
 
+The exporter currently has no coverage-mask geometry support. Therefore this
+preprocessor refuses ANY missing DEM pixels rather than silently converting
+unknown terrain to zero elevation.
 Requires: rasterio, numpy, Pillow.
 """
 from __future__ import annotations
@@ -43,6 +46,18 @@ def parse_args():
 
 def main():
     a = parse_args()
+    if a.width < 2 or a.height < 2 or a.width % 2:
+        raise SystemExit("Raster width must be an even integer >= 2; height must be >= 2.")
+    for label, value in (
+        ("DEM URL", a.dem_url),
+        ("albedo URL", a.albedo_url),
+        ("DEM version", a.dem_version),
+        ("albedo version", a.albedo_version),
+        ("access date", a.access_date),
+    ):
+        if not value.strip():
+            raise SystemExit(f"{label} must not be empty.")
+
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -52,6 +67,8 @@ def main():
     with rasterio.open(a.dem) as src:
         if src.crs is None:
             raise SystemExit("DEM has no CRS; refusing to guess its coordinate system.")
+        if src.count < 1:
+            raise SystemExit("DEM contains no raster bands.")
         reproject(
             source=rasterio.band(src, 1),
             destination=dst,
@@ -66,12 +83,20 @@ def main():
         )
 
     valid = np.isfinite(dst)
-    if valid.sum() < int(dst.size * 0.98):
-        raise SystemExit(f"DEM coverage incomplete: {valid.sum()}/{dst.size} valid pixels")
-    lo = float(np.nanmin(dst))
-    hi = float(np.nanmax(dst))
-    if not hi > lo:
-        raise SystemExit("Invalid DEM range")
+    missing = int(dst.size - np.count_nonzero(valid))
+    if missing:
+        coverage = 100.0 * float(np.count_nonzero(valid)) / float(dst.size)
+        raise SystemExit(
+            f"DEM coverage is incomplete ({coverage:.5f}%; {missing} missing pixels). "
+            "No GLB was written because the current mesh builder cannot preserve "
+            "a coverage mask. Obtain a complete global DEM or implement explicit "
+            "coverage-mask geometry before proceeding."
+        )
+
+    lo = float(np.min(dst))
+    hi = float(np.max(dst))
+    if not np.isfinite(lo) or not np.isfinite(hi) or not hi > lo:
+        raise SystemExit("Invalid DEM elevation range")
 
     # Shift the -180..180 raster to the GLB exporter's 0..360 longitude convention.
     dst = np.roll(dst, a.width // 2, axis=1)
@@ -79,7 +104,8 @@ def main():
     height_u16 = np.round(normalized * 65535.0).astype(np.uint16)
     Image.fromarray(height_u16).save(out / "earth_height_16.png")
 
-    image = Image.open(a.albedo).convert("RGB")
+    with Image.open(a.albedo) as source_image:
+        image = source_image.convert("RGB")
     if image.width < 2 or image.height < 2:
         raise SystemExit("Albedo image is invalid")
     image = image.resize((a.width, a.height), Image.Resampling.LANCZOS)
@@ -100,11 +126,13 @@ def main():
         "elevation_encoding": "16-bit grayscale PNG, linear mapping of physical metres to 0..65535",
         "elevation_min_m": lo,
         "elevation_max_m": hi,
+        "dem_coverage": "100%; incomplete coverage is rejected by preprocessing",
         "albedo_dataset": a.albedo_version,
         "albedo_source_url": a.albedo_url,
         "albedo_provider": "NASA Earth Observatory",
         "processing_notes": [
             "DEM reprojected to a global equirectangular EPSG:4326 grid using bilinear resampling.",
+            "Any missing or non-finite DEM pixel causes preprocessing to stop; missing terrain is never encoded as zero elevation.",
             "Longitude columns shifted by half the raster width from -180..180 to 0..360.",
             "Elevation values linearly encoded to 16-bit grayscale; no terrain exaggeration applied by this preprocessing step.",
             "Blue Marble resized to the same grid and longitude convention.",
@@ -122,7 +150,8 @@ def main():
         "metadata": str(out / "earth_source_record.json"),
         "elevation_min_m": lo,
         "elevation_max_m": hi,
-        "resolution": [a.width, a.height]
+        "resolution": [a.width, a.height],
+        "dem_coverage": "100%"
     }, indent=2))
 
 
