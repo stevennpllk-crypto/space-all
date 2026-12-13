@@ -65,3 +65,14 @@ This scene generator is source code only until imported and run in Unity Editor.
 ## DEM coverage gate
 
 The Earth raster preprocessor now requires 100% finite DEM coverage on the target global grid. The current GLB mesh builder has no explicit geometry coverage-mask support, so accepting partial DEMs would silently encode missing regions as zero elevation. The preprocessor therefore stops before writing the heightmap whenever any target pixel is missing or non-finite. This is intentionally strict: incomplete products must wait until coverage-mask support is implemented, rather than being presented as complete global terrain.
+
+## Offline catalog checks
+
+Run these checks from the repository root on a machine with Python 3.10 or newer:
+
+```bash
+python tools/validate_asset_catalog.py
+python -m unittest tools.test_validate_asset_catalog -v
+```
+
+The catalog validator checks unique IDs, supported body classes and states, non-negative priorities, valid parent references, parent-cycle rejection, and preservation of Earth's first milestone. A body cannot be marked `validated` unless both its GLB and provenance sidecar paths are declared and exist. These checks do not replace glTF validation or an in-Unity Android runtime test.
