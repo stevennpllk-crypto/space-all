@@ -35,6 +35,6 @@ jobs:
           test -s tools/build_dem_glb.py
           test -s tools/prepare_planet_rasters.py
           test -s ASSET_PIPELINE/earth_provenance.template.json
-          grep -q "NOAA National Centers" ASSET_PIPELINE/README.md
+          grep -q "NOAA ETOPO 2022" ASSET_PIPELINE/README.md
           grep -q "NASA Blue Marble" ASSET_PIPELINE/README.md
           grep -q "native Unity 6" ASSET_PIPELINE/TECHNICAL_ARCHITECTURE.md
