@@ -77,7 +77,7 @@ def main():
     dst = np.roll(dst, a.width // 2, axis=1)
     normalized = np.clip((dst - lo) / (hi - lo), 0.0, 1.0)
     height_u16 = np.round(normalized * 65535.0).astype(np.uint16)
-    Image.fromarray(height_u16, mode="I;16").save(out / "earth_height_16.png")
+    Image.fromarray(height_u16).save(out / "earth_height_16.png")
 
     image = Image.open(a.albedo).convert("RGB")
     if image.width < 2 or image.height < 2:
