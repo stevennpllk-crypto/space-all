@@ -36,6 +36,15 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Prepare local 3D and texture assets
+        run: |
+          mkdir -p browser-explorer/vendor browser-explorer/assets/textures
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js --output browser-explorer/vendor/three.module.js
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.solarsystemscope.com/textures/download/2k_earth_clouds.jpg --output browser-explorer/assets/textures/earth_clouds.jpg
+          curl --fail --location --retry 3 --retry-delay 2 https://svs.gsfc.nasa.gov/vis/a000000/a004400/a004436/mars_cyl_topo_print.jpg --output browser-explorer/assets/textures/mars_mola.jpg
+          test -s browser-explorer/vendor/three.module.js
+          test -s browser-explorer/assets/textures/earth_clouds.jpg
+          test -s browser-explorer/assets/textures/mars_mola.jpg
       - name: Start local static server
         run: |
           python3 -m http.server 4173 --directory browser-explorer > /tmp/space-explorer-http.log 2>&1 &
