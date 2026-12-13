@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using GLTFast;
 using UnityEngine;
@@ -8,6 +9,7 @@ namespace GalaxyExplorer
     /// <summary>
     /// Loads a scientific GLB body into this transform.
     /// The URI can be an HTTPS URL or a file:// URI pointing to a cached local GLB.
+    /// New content is staged before replacing the currently visible body.
     /// </summary>
     public sealed class CelestialGlbLoader : MonoBehaviour
     {
@@ -15,7 +17,9 @@ namespace GalaxyExplorer
         [SerializeField] private bool loadOnStart = true;
 
         private GltfImport activeImport;
+        private GltfImport pendingImport;
         private bool isLoading;
+        private bool destroyed;
 
         private async void Start()
         {
@@ -25,49 +29,97 @@ namespace GalaxyExplorer
 
         public async Task<bool> LoadAsync(string uri)
         {
-            if (isLoading || string.IsNullOrWhiteSpace(uri))
+            if (isLoading || string.IsNullOrWhiteSpace(uri) || destroyed)
                 return false;
 
             isLoading = true;
+            GltfImport nextImport = null;
+            GameObject stagingRoot = null;
+
             try
             {
-                if (activeImport != null)
-                {
-                    for (var i = transform.childCount - 1; i >= 0; i--)
-                        Destroy(transform.GetChild(i).gameObject);
+                nextImport = new GltfImport();
+                pendingImport = nextImport;
 
-                    activeImport.Dispose();
-                    activeImport = null;
+                var loaded = await nextImport.Load(uri);
+                if (destroyed || this == null)
+                {
+                    nextImport.Dispose();
+                    return false;
                 }
 
-                var nextImport = new GltfImport();
-                var loaded = await nextImport.Load(uri);
                 if (!loaded)
                 {
-                    nextImport.Dispose();
                     Debug.LogError($"[JASSIM SPACE] GLB load failed: {uri}", this);
+                    nextImport.Dispose();
+                    pendingImport = null;
                     return false;
                 }
 
-                var instantiated = await nextImport.InstantiateMainSceneAsync(transform);
-                if (!instantiated)
+                stagingRoot = new GameObject("GLB Staging");
+                stagingRoot.transform.SetParent(transform, false);
+
+                var instantiated = await nextImport.InstantiateMainSceneAsync(stagingRoot.transform);
+                if (destroyed || this == null)
                 {
                     nextImport.Dispose();
-                    Debug.LogError($"[JASSIM SPACE] GLB scene instantiation failed: {uri}", this);
                     return false;
                 }
 
+                if (!instantiated)
+                {
+                    Debug.LogError($"[JASSIM SPACE] GLB scene instantiation failed: {uri}", this);
+                    Destroy(stagingRoot);
+                    stagingRoot = null;
+                    nextImport.Dispose();
+                    pendingImport = null;
+                    return false;
+                }
+
+                // Keep the old body visible until the new GLB has loaded successfully.
+                var previousChildren = new List<GameObject>();
+                for (var i = 0; i < transform.childCount; i++)
+                {
+                    var child = transform.GetChild(i).gameObject;
+                    if (child != stagingRoot)
+                        previousChildren.Add(child);
+                }
+
+                while (stagingRoot.transform.childCount > 0)
+                    stagingRoot.transform.GetChild(0).SetParent(transform, false);
+
+                Destroy(stagingRoot);
+                stagingRoot = null;
+
+                foreach (var child in previousChildren)
+                    Destroy(child);
+
+                var previousImport = activeImport;
                 activeImport = nextImport;
+                nextImport = null;
+                pendingImport = null;
+                previousImport?.Dispose();
+
                 return true;
             }
             catch (Exception exception)
             {
-                Debug.LogException(exception, this);
+                if (this != null)
+                    Debug.LogException(exception, this);
+
+                if (stagingRoot != null)
+                    Destroy(stagingRoot);
+
+                nextImport?.Dispose();
+                if (pendingImport == nextImport)
+                    pendingImport = null;
+
                 return false;
             }
             finally
             {
-                isLoading = false;
+                if (this != null && !destroyed)
+                    isLoading = false;
             }
         }
 
@@ -76,17 +128,16 @@ namespace GalaxyExplorer
             for (var i = transform.childCount - 1; i >= 0; i--)
                 Destroy(transform.GetChild(i).gameObject);
 
-            if (activeImport != null)
-            {
-                activeImport.Dispose();
-                activeImport = null;
-            }
+            activeImport?.Dispose();
+            activeImport = null;
         }
 
         private void OnDestroy()
         {
-            if (activeImport != null)
-                activeImport.Dispose();
+            destroyed = true;
+            activeImport?.Dispose();
+            activeImport = null;
+            // A pending import is disposed by LoadAsync when its awaited operation returns.
         }
     }
 }
