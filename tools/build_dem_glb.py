@@ -8,7 +8,7 @@ Run with Blender:
     --albedo assets/source/earth/albedo.jpg \
     --output assets/glb/earth/earth.glb \
     --metadata assets/metadata/earth.json \
-    --height-scale 1.0 --segments 1024 --rings 512
+    --height-scale 1.0 --segments 2048 --rings 1024
 
 The elevation raster must be global equirectangular (longitude 0..360, latitude +90..-90).
 This script does not download or invent scientific data. It only converts supplied rasters.
