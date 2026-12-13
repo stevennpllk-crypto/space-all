@@ -1,0 +1,95 @@
+name: Build scientific Earth GLB asset pack
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/real-glb-celestial-assets
+    paths:
+      - "tools/build_dem_glb.py"
+      - "tools/prepare_planet_rasters.py"
+      - "ASSET_PIPELINE/earth_provenance.template.json"
+      - ".github/workflows/build-earth-glb.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-earth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install raster processing and Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          python -m pip install --upgrade pip
+          python -m pip install numpy pillow rasterio
+      - name: Download official source datasets
+        run: |
+          mkdir -p assets/source/earth assets/work/earth
+          curl --fail --location --retry 4 --retry-delay 3 \
+            "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif" \
+            --output assets/source/earth/etopo2022_60s_surface.tif
+          curl --fail --location --retry 4 --retry-delay 3 \
+            "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x21600x10800.jpg" \
+            --output assets/source/earth/nasa_blue_marble_january.jpg
+          test -s assets/source/earth/etopo2022_60s_surface.tif
+          test -s assets/source/earth/nasa_blue_marble_january.jpg
+      - name: Prepare aligned scientific rasters
+        run: |
+          python tools/prepare_planet_rasters.py \
+            --dem assets/source/earth/etopo2022_60s_surface.tif \
+            --albedo assets/source/earth/nasa_blue_marble_january.jpg \
+            --out-dir assets/work/earth \
+            --width 4096 --height 2048 \
+            --dem-url "https://www.ncei.noaa.gov/products/etopo-global-relief-model" \
+            --albedo-url "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/" \
+            --access-date "$(date -u +%F)"
+      - name: Build high-detail GLB
+        run: |
+          blender --background --python tools/build_dem_glb.py -- \
+            --body earth --equatorial-radius-m 6378137 --polar-radius-m 6356752.3142 \
+            --heightmap assets/work/earth/earth_height_16.png \
+            --albedo assets/work/earth/earth_albedo.png \
+            --output assets/glb/earth/earth-high.glb \
+            --metadata assets/metadata/earth-high.json \
+            --source-record assets/work/earth/earth_source_record.json \
+            --segments 2048 --rings 1024
+      - name: Build mobile GLB
+        run: |
+          blender --background --python tools/build_dem_glb.py -- \
+            --body earth --equatorial-radius-m 6378137 --polar-radius-m 6356752.3142 \
+            --heightmap assets/work/earth/earth_height_16.png \
+            --albedo assets/work/earth/earth_albedo.png \
+            --output assets/glb/earth/earth-mobile.glb \
+            --metadata assets/metadata/earth-mobile.json \
+            --source-record assets/work/earth/earth_source_record.json \
+            --segments 512 --rings 256
+      - name: Validate GLB structure and provenance
+        run: |
+          python - <<'PY'
+          import json, struct
+          from pathlib import Path
+          for path in [Path("assets/glb/earth/earth-high.glb"), Path("assets/glb/earth/earth-mobile.glb")]:
+              data = path.read_bytes()
+              assert data[:4] == b"glTF", f"{path}: invalid GLB magic"
+              version, length = struct.unpack_from("<II", data, 4)
+              assert version == 2 and length == len(data), f"{path}: invalid GLB header"
+              print(path, len(data), "bytes")
+          for path in [Path("assets/metadata/earth-high.json"), Path("assets/metadata/earth-mobile.json")]:
+              m=json.loads(path.read_text())
+              assert m["geometry_source"] == "ETOPO 2022"
+              assert m["provenance"]["provider"].startswith("NOAA")
+          PY
+      - name: Upload Earth GLB asset pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: jassim-earth-scientific-glb
+          path: |
+            assets/glb/earth/*.glb
+            assets/metadata/earth-*.json
+            assets/work/earth/earth_source_record.json
+          if-no-files-found: error
+          retention-days: 30
