@@ -31,6 +31,8 @@ jobs:
             https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js \
             --output browser-explorer/vendor/three.module.js
           test -s browser-explorer/vendor/three.module.js
+          curl --fail --location --retry 3 --retry-delay 2 "https://cdn.solarsystemscope.com/textures/download/2k_earth_clouds.jpg" --output browser-explorer/assets/textures/earth_clouds.jpg
+          curl --fail --location --retry 3 --retry-delay 2 "https://svs.gsfc.nasa.gov/vis/a000000/a004400/a004436/mars_cyl_topo_print.jpg" --output browser-explorer/assets/textures/mars_mola.jpg
           mkdir -p jassim-cosmos/android-wrapper/app/src/main/assets
           cp -a browser-explorer/. jassim-cosmos/android-wrapper/app/src/main/assets/
       - name: Set up Gradle
