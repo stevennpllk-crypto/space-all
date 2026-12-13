@@ -235,3 +235,47 @@ for required_token in [
     if required_token not in camera_source:
         raise SystemExit("Mobile free-flight controls are missing: " + required_token)
 print("Offline camera persistence and mobile flight controls checks passed.")
+
+
+# Unified Unity texture pipeline: source maps must exist, be attributed, and be consumed offline.
+texture_root = ROOT / "browser-explorer/assets/textures"
+texture_attribution = texture_root / "ATTRIBUTION.md"
+if not texture_attribution.is_file():
+    raise SystemExit("Planet texture attribution document is missing.")
+required_planet_maps = [
+    "sun.jpg", "mercury.jpg", "venus.jpg", "earth.jpg", "mars.jpg",
+    "jupiter.jpg", "saturn.jpg", "uranus.jpg", "neptune.jpg", "moon.jpg",
+]
+required_satellite_maps = [
+    "io.jpg", "europa.jpg", "ganymede.jpg", "callisto.jpg", "titan.jpg",
+    "enceladus.jpg", "rhea.jpg", "miranda.jpg", "ariel.jpg", "umbriel.jpg",
+    "titania.jpg", "oberon.jpg", "triton.jpg",
+]
+for filename in required_planet_maps + required_satellite_maps:
+    if not (texture_root / filename).is_file():
+        raise SystemExit("Missing bundled celestial texture: " + filename)
+
+importer_source = (ROOT / "Assets/Editor/NASAResourceImporter.cs").read_text(encoding="utf-8")
+for token in [
+    'private const string TextureSource = "browser-explorer/assets/textures";',
+    'private const string TextureDestination = "Assets/Resources/PlanetTextures";',
+    "TextureImporterCompression.Compressed",
+    "importer.mipmapEnabled = mipmaps;",
+    "importer.sRGBTexture = true;",
+]:
+    if token not in importer_source:
+        raise SystemExit("Unity texture importer is missing required offline asset handling: " + token)
+
+if 'Resources.Load<Texture2D>("PlanetTextures/" + bodyName.ToLowerInvariant())' not in surface_texture_source:
+    raise SystemExit("Unity planet runtime must load bundled planet maps from Resources.")
+satellite_source = (ROOT / "Assets/GalaxyExplorer/Scope/NaturalSatelliteSystem.cs").read_text(encoding="utf-8")
+if 'Resources.Load<Texture2D>("PlanetTextures/" + data.name.ToLowerInvariant())' not in satellite_source:
+    raise SystemExit("Unity satellite runtime must load bundled mission maps from Resources.")
+for moon_name in ["Enceladus", "Rhea", "Miranda", "Ariel", "Umbriel", "Titania", "Oberon", "Triton"]:
+    if '"'+moon_name+'"' not in satellite_source:
+        raise SystemExit("Unified Unity moon catalog is missing: " + moon_name)
+if "Satellite maps: NASA / JPL / USGS" not in runtime_source:
+    raise SystemExit("The Unity HUD must display satellite imagery attribution.")
+if "Solar System Scope (CC BY 4.0)" not in runtime_source:
+    raise SystemExit("The Unity HUD must display planet imagery attribution.")
+print("Unified offline planetary and satellite texture integration checks passed.")
