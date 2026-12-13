@@ -32,7 +32,9 @@ def args_after_doubledash():
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--body", required=True)
-    p.add_argument("--radius-m", type=float, required=True)
+    p.add_argument("--radius-m", type=float, default=None, help="Fallback spherical radius in metres")
+p.add_argument("--equatorial-radius-m", type=float, default=None)
+p.add_argument("--polar-radius-m", type=float, default=None)
     p.add_argument("--heightmap", required=True)
     p.add_argument("--albedo", required=True)
     p.add_argument("--output", required=True)
@@ -63,6 +65,10 @@ def load_gray_pixels(path, width, height):
 
 def main():
     a = parse_args()
+    equatorial_radius = a.equatorial_radius_m or a.radius_m
+    polar_radius = a.polar_radius_m or a.radius_m or equatorial_radius
+    if not equatorial_radius or not polar_radius:
+        raise SystemExit("Provide --radius-m or both ellipsoid radii")
     if a.segments < 32 or a.rings < 16:
         raise SystemExit("segments/rings are too low for a planetary asset")
     for path in (a.heightmap, a.albedo, a.source_record):
@@ -100,12 +106,18 @@ def main():
             lo = float(provenance["elevation_min_m"])
             hi = float(provenance["elevation_max_m"])
             h_m = lo + gray * (hi - lo) + a.height_offset_m
-            radius = a.radius_m + h_m * a.height_scale
-            vertices.append((
-                radius * cos_lat * math.sin(lon),
-                radius * sin_lat,
-                radius * cos_lat * math.cos(lon),
+            base = Vector((
+                equatorial_radius * cos_lat * math.sin(lon),
+                polar_radius * sin_lat,
+                equatorial_radius * cos_lat * math.cos(lon),
             ))
+            normal = Vector((
+                cos_lat * math.sin(lon) / equatorial_radius,
+                sin_lat / polar_radius,
+                cos_lat * math.cos(lon) / equatorial_radius,
+            )).normalized()
+            point = base + normal * (h_m * a.height_scale)
+            vertices.append(tuple(point))
             uvs.append((u, 1.0 - v))
 
     faces = []
@@ -165,7 +177,8 @@ def main():
         "body_id": a.body,
         "asset": os.path.relpath(a.output),
         "format": "glb",
-        "reference_radius_m": a.radius_m,
+        "equatorial_radius_m": equatorial_radius,
+        "polar_radius_m": polar_radius,
         "mesh_segments": a.segments,
         "mesh_rings": a.rings,
         "height_scale": a.height_scale,
@@ -175,7 +188,7 @@ def main():
         "provenance": provenance,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "limitations": [
-            "This build uses a spherical latitude/longitude mesh.",
+            "This build uses an oblate ellipsoid latitude/longitude mesh.",
             "Only elevation represented by the supplied raster is present.",
             "Clouds, atmosphere, rings, and transient phenomena are separate assets."
         ]
