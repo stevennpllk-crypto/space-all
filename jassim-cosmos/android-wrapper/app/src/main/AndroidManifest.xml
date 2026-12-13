@@ -3,7 +3,7 @@
     <application
         android:allowBackup="false"
         android:hardwareAccelerated="true"
-        android:label="JASSIM COSMOS"
+        android:label="JASSIM SPACE UNIVERSE"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
