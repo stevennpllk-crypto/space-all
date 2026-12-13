@@ -41,8 +41,8 @@ def parse_args():
     p.add_argument("--metadata", required=True)
     p.add_argument("--height-scale", type=float, default=1.0,
                    help="Vertical multiplier; keep 1.0 for scientific scale.")
-    p.add_argument("--segments", type=int, default=1024)
-    p.add_argument("--rings", type=int, default=512)
+    p.add_argument("--segments", type=int, default=2048)
+    p.add_argument("--rings", type=int, default=1024)
     p.add_argument("--roughness", type=float, default=0.9)
     p.add_argument("--height-offset-m", type=float, default=0.0)
     p.add_argument("--source-record", required=True,
