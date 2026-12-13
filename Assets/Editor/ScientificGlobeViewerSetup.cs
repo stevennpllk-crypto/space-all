@@ -16,6 +16,7 @@ namespace GalaxyExplorer.Editor
         {
             Directory.CreateDirectory("Assets/Scenes");
             Directory.CreateDirectory("Assets/StreamingAssets/ScientificBodies");
+            PlayerSettings.activeInputHandler = PlayerSettings.ActiveInputHandler.Both;
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
