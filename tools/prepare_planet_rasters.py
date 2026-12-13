@@ -83,7 +83,6 @@ def main():
     if image.width < 2 or image.height < 2:
         raise SystemExit("Albedo image is invalid")
     image = image.resize((a.width, a.height), Image.Resampling.LANCZOS)
-    image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if False else image
     # NASA global Blue Marble is equirectangular; shift its -180..180 seam to 0..360.
     rgb = np.asarray(image)
     rgb = np.roll(rgb, a.width // 2, axis=1)
