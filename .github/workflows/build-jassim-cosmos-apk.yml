@@ -66,7 +66,7 @@ jobs:
             adb shell am start -W -n io.jassim.cosmos.debug/io.jassim.cosmos.MainActivity
             sleep 50
             adb exec-out screencap -p > emulator-test-results/jassim-cosmos-screen.png
-            adb logcat -d -s JASSIM_COSMOS:D AndroidRuntime:E chromium:E > emulator-test-results/logcat.txt
+            adb logcat -d -s JASSIM_SPACE_UNIVERSE:D AndroidRuntime:E chromium:E > emulator-test-results/logcat.txt
             adb shell dumpsys activity activities > emulator-test-results/activities.txt
             grep -q "Page loaded: https://appassets.androidplatform.net/assets/index.html" emulator-test-results/logcat.txt
             ! grep -q "FATAL EXCEPTION" emulator-test-results/logcat.txt
