@@ -139,14 +139,14 @@ const data=[
 ];
 const auValues=['0.387','0.723','1.000','1.524','5.203','9.537','19.191','30.069'];const objects=[{name:'الشمس',desc:'مركز النظام الشمسي ونجمنا الأقرب.',mesh:sun,r:12,orbit:0,diam:'1,392,700 كم',periodDays:'—',au:'0'}];
 const planetMeshes=[],moonOrbits=[],cloudLayers=[],orbitLines=[];let moonMesh=null;
-function makeCloudTexture(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,512,256);let seed=73421;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<125;i++){const px=rnd()*512,py=rnd()*256,rx=10+rnd()*38,ry=2+rnd()*6;x.save();x.translate(px,py);x.rotate((rnd()-.5)*.45);const g=x.createLinearGradient(-rx,0,rx,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.35,'rgba(255,255,255,'+(.12+rnd()*.22)+')');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.ellipse(0,0,rx,ry,0,0,Math.PI*2);x.fill();x.restore()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;upgradeTextureWithSource(t,'https://cdn.solarsystemscope.com/textures/download/2k_earth_clouds.jpg',false);return t}
+function makeCloudTexture(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,512,256);let seed=73421;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<125;i++){const px=rnd()*512,py=rnd()*256,rx=10+rnd()*38,ry=2+rnd()*6;x.save();x.translate(px,py);x.rotate((rnd()-.5)*.45);const g=x.createLinearGradient(-rx,0,rx,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.35,'rgba(255,255,255,'+(.12+rnd()*.22)+')');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.ellipse(0,0,rx,ry,0,0,Math.PI*2);x.fill();x.restore()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;upgradeTextureWithSource(t,'./assets/textures/earth_clouds.jpg',false);return t}
 const earthCloudTexture=makeCloudTexture();
 let marsReliefMaterial=null,marsReliefBaseTexture=null,marsTopoTexture=null,marsReliefEnabled=true;
 data.forEach((d,i)=>{const [name,desc,orbit,r,color,period,diam,eccentricity,inclination,rotationHours]=d;const pivot=new THREE.Group();scene.add(pivot);const surfaceTexture=makeSurfaceTexture(color,name);const surfaceMaterial=new THREE.MeshStandardMaterial({map:surfaceTexture,bumpMap:surfaceTexture,bumpScale:['عطارد','الأرض','المريخ'].includes(name)?.11:.045,roughness:.92,metalness:.01});
 const mesh=new THREE.Mesh(makePlanetGeometry(r,name),surfaceMaterial);
 if(name==='المريخ'){
  marsReliefMaterial=surfaceMaterial;marsReliefBaseTexture=surfaceTexture;
- marsTopoTexture=textureLoader.load('https://svs.gsfc.nasa.gov/vis/a000000/a004400/a004436/mars_cyl_topo_print.jpg',loaded=>{
+ marsTopoTexture=textureLoader.load('./assets/textures/mars_mola.jpg',loaded=>{
   loaded.colorSpace=THREE.NoColorSpace;
   if(marsReliefEnabled){marsReliefMaterial.bumpMap=loaded;marsReliefMaterial.bumpScale=lowPowerDevice?.035:.05;marsReliefMaterial.needsUpdate=true;}
  },undefined,error=>console.warn('تعذر تحميل خريطة الارتفاعات المصورة MOLA للمريخ؛ ستبقى خامة المريخ الأساسية فعالة.',error));
