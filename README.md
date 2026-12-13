@@ -66,11 +66,13 @@ This repository is in the **source integration and preparation phase**. The Unit
 
 ## Android APK build
 
-The phone-only cloud build route is documented in [BUILD_ANDROID_CLOUD.md](BUILD_ANDROID_CLOUD.md). It uses Unity Build Automation's free Personal tier where available, so Unity Editor does not need to be installed on a local computer. Do not enable paid billing. The existing GitHub Actions workflow is a separate fallback and still requires Unity activation secrets. No APK is claimed until a cloud build reports success and provides an APK artifact.
+The current no-Unity-license APK route is [Build and test JASSIM SPACE UNIVERSE Android](.github/workflows/build-jassim-cosmos-apk.yml). It packages the Three.js explorer, its local runtime module, planetary/moon maps, and supplemental cloud/Mars relief maps inside an Android WebView using AndroidX WebViewAssetLoader. The core scene is available offline after installation; only the optional JPL Horizons refresh needs internet. The workflow builds a debug APK, verifies its archive/DEX, installs it in an Android emulator, captures a screenshot/logcat, and uploads the APK artifact.
+
+The Unity 6 / URP project remains the long-term native engine path. Its separate [Unity Android workflow](.github/workflows/android-apk.yml) still requires Unity activation secrets and has not produced a verified Unity APK. Do not describe the WebView APK as a Unity-native build.
 
 ## Important
 
-The runtime bootstrap creates a starter scene when Play starts, so the code can be tested in a new empty scene. This is not a substitute for a finished authored scene. Procedural visual fallbacks remain, but the Unity scene now has an import path for bundled, attributed planetary and satellite maps. The APK/build stage is intentionally deferred until the user says **جمع**.
+The runtime bootstrap creates a starter scene when Play starts, so the code can be tested in a new empty scene. This is not a substitute for a finished authored scene. Procedural visual fallbacks remain, but the Unity scene now has an import path for bundled, attributed planetary and satellite maps. The Unity-native APK stage remains blocked until valid Unity Personal activation is configured; the separate offline WebView APK path is now available for emulator validation.
 
 
 ## Solar System Scope implementation
