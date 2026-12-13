@@ -279,3 +279,56 @@ if "Satellite maps: NASA / JPL / USGS" not in runtime_source:
 if "Solar System Scope (CC BY 4.0)" not in runtime_source:
     raise SystemExit("The Unity HUD must display planet imagery attribution.")
 print("Unified offline planetary and satellite texture integration checks passed.")
+
+
+# The Android release APK must package the browser explorer locally, not point at a hosted site.
+browser_index = (ROOT / "browser-explorer/index.html").read_text(encoding="utf-8")
+if "import * as THREE from './vendor/three.module.js';" not in browser_index:
+    raise SystemExit("The explorer must load the pinned Three.js module from local assets.")
+for remote_asset in [
+    "https://cdn.solarsystemscope.com/textures/download/2k_earth_clouds.jpg",
+    "https://svs.gsfc.nasa.gov/vis/a000000/a004400/a004436/mars_cyl_topo_print.jpg",
+]:
+    if remote_asset in browser_index:
+        raise SystemExit("Core planetary visual assets must be loaded from the packaged local texture directory.")
+for local_asset in ["./assets/textures/earth_clouds.jpg", "./assets/textures/mars_mola.jpg"]:
+    if local_asset not in browser_index:
+        raise SystemExit("Missing local offline visual asset reference: " + local_asset)
+
+android_app_gradle = (ROOT / "jassim-cosmos/android-wrapper/app/build.gradle").read_text(encoding="utf-8")
+if "androidx.webkit:webkit:1.12.1" not in android_app_gradle:
+    raise SystemExit("Android wrapper must use AndroidX WebViewAssetLoader.")
+android_activity = (ROOT / "jassim-cosmos/android-wrapper/app/src/main/java/io/jassim/cosmos/MainActivity.java").read_text(encoding="utf-8")
+for required_token in [
+    "WebViewAssetLoader",
+    "appassets.androidplatform.net",
+    "/assets/index.html",
+    "assetLoader.shouldInterceptRequest(request.getUrl())",
+]:
+    if required_token not in android_activity:
+        raise SystemExit("Android wrapper is missing local asset hosting support: " + required_token)
+if "jassim-cosmos.vercel.app" in android_activity:
+    raise SystemExit("Android release wrapper must not depend on the old hosted COSMOS site.")
+android_build_workflow = (ROOT / ".github/workflows/build-jassim-cosmos-apk.yml").read_text(encoding="utf-8")
+for required_token in [
+    "'browser-explorer/**'",
+    "cp -a browser-explorer/. jassim-cosmos/android-wrapper/app/src/main/assets/",
+    "browser-explorer/vendor/three.module.js",
+    "browser-explorer/assets/textures/earth_clouds.jpg",
+    "browser-explorer/assets/textures/mars_mola.jpg",
+    "Page loaded: https://appassets.androidplatform.net/assets/index.html",
+    "JASSIM_SPACE_UNIVERSE:D",
+]:
+    if required_token not in android_build_workflow:
+        raise SystemExit("Android offline APK workflow is missing: " + required_token)
+pages_workflow = (ROOT / ".github/workflows/space-explorer-pages.yml").read_text(encoding="utf-8")
+for required_token in [
+    "browser-explorer/vendor/three.module.js",
+    "browser-explorer/assets/textures/earth_clouds.jpg",
+    "browser-explorer/assets/textures/mars_mola.jpg",
+]:
+    if required_token not in pages_workflow:
+        raise SystemExit("Web deployment is missing a required bundled asset: " + required_token)
+if not (ROOT / "browser-explorer/vendor/README.md").is_file():
+    raise SystemExit("The pinned Three.js vendor directory needs a source-control note.")
+print("Offline Android WebView packaging and local asset checks passed.")
