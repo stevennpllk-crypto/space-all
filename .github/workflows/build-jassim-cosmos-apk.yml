@@ -1,10 +1,11 @@
-name: Build and test JASSIM COSMOS Android
+name: Build and test JASSIM SPACE UNIVERSE Android
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'jassim-cosmos/android-wrapper/**'
+      - 'browser-explorer/**'
       - '.github/workflows/build-jassim-cosmos-apk.yml'
 
 permissions:
@@ -23,6 +24,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Prepare offline 3D explorer assets
+        run: |
+          mkdir -p browser-explorer/vendor
+          curl --fail --location --retry 3 --retry-delay 2 \\
+            https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js \\
+            --output browser-explorer/vendor/three.module.js
+          test -s browser-explorer/vendor/three.module.js
+          mkdir -p jassim-cosmos/android-wrapper/app/src/main/assets
+          cp -a browser-explorer/. jassim-cosmos/android-wrapper/app/src/main/assets/
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -58,14 +68,14 @@ jobs:
             adb exec-out screencap -p > emulator-test-results/jassim-cosmos-screen.png
             adb logcat -d -s JASSIM_COSMOS:D AndroidRuntime:E chromium:E > emulator-test-results/logcat.txt
             adb shell dumpsys activity activities > emulator-test-results/activities.txt
-            grep -q "Page loaded: https://jassim-cosmos.vercel.app" emulator-test-results/logcat.txt
+            grep -q "Page loaded: https://appassets.androidplatform.net/assets/index.html" emulator-test-results/logcat.txt
             ! grep -q "FATAL EXCEPTION" emulator-test-results/logcat.txt
 
       - name: Upload emulator test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jassim-cosmos-android-emulator-test
+          name: jassim-space-universe-android-emulator-test
           path: emulator-test-results/
           if-no-files-found: warn
           retention-days: 7
@@ -73,7 +83,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: jassim-cosmos-android-0.2.0-debug
+          name: jassim-space-universe-android-0.3.0-debug
           path: jassim-cosmos/android-wrapper/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
