@@ -5,6 +5,7 @@ The shipping product is a native Unity 6 Android application using URP. The old 
 
 ## Scene model
 - Scientific body catalog is data-driven. Every body stores physical radius/equatorial and polar radii, axial tilt, rotation period, orbital elements/ephemeris source, and source citations.
+- Unity uses the official Unity glTFast package (`com.unity.cloud.gltfast` 6.21.0) for GLB import. The runtime loader is `GalaxyExplorer.CelestialGlbLoader`.
 - Every body has an independently versioned GLB asset. The GLB contains the canonical base mesh, UVs, material slots, and embedded low/medium-detail texture set.
 - High-detail terrain is streamed as geospatial patches generated from the same source DEM/shape model. A single enormous global triangle mesh is not used as the mobile runtime representation.
 - The renderer uses camera-distance LOD, patch residency budgets, texture mipmaps, and asynchronous loading. Only nearby/high-visibility patches remain resident.
