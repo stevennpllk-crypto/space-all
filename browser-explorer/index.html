@@ -18,7 +18,7 @@
 <div class="help glass"><b>التحكم الحر</b><br>كمبيوتر: WASD للحركة، Q/E للارتفاع، Shift للتسريع، اسحب لتدوير الكاميرا.<br>هاتف: اسحب المشهد لتدويره، واستخدم أزرار الحركة على الشاشة.</div><div class="touchpad"><div class="cluster"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="vertical"><button data-key="e">ارتفاع +</button><button data-key="q">ارتفاع −</button><button data-key="shift">اندفاع</button></div></div>
 </div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from './vendor/three.module.js';
 const mount=document.querySelector('#scene'), loading=document.querySelector('#loading'), msg=document.querySelector('#loadmsg');
 try{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x02040b);scene.fog=new THREE.FogExp2(0x02040b,.00018);
