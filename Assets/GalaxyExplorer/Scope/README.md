@@ -16,7 +16,7 @@ This folder adds a self-contained Unity 6 Solar System Scope prototype to Galaxy
 - Mouse drag / touch drag camera orbit and scroll / pinch zoom.
 - Planet selection with short educational descriptions.
 - Pause and simulation-speed reset controls.
-- Runtime-generated geometry and materials; no external asset downloads required.
+- Runtime-generated geometry and materials; bundled source maps are imported from the repository and work offline after Unity import.
 
 ## Scientific and visual limitations
 The scene uses compressed orbital distances and non-linear planet sizes so the whole system can be viewed interactively. Orbit paths are circular and the simulation is an educational visualization, not a precision ephemeris. Planet surface meshes are smooth procedural placeholders; NASA/ESA texture maps, moons, dwarf planets, asteroid belts, eclipses and accurate inclination/eccentricity are planned follow-up work.
@@ -33,11 +33,11 @@ Source files are committed, but this prototype has not yet been compiled or run 
 
 ## Natural satellites
 
-`NaturalSatelliteSystem` adds the Moon, Phobos, Deimos, the four Galilean moons, and Titan. Orbital periods are approximate sidereal values; orbit radii and rendered sizes are compressed for legibility and are not to scale.
+`NaturalSatelliteSystem` adds the Moon, Phobos, Deimos, the four Galilean moons, Titan, Enceladus, Rhea, Miranda, Ariel, Umbriel, Titania, Oberon, and Triton. Where bundled mission maps exist, they are loaded from `Resources/PlanetTextures`; Phobos and Deimos retain material-color fallbacks. Orbital periods are approximate sidereal values; orbit radii and rendered sizes are compressed for legibility and are not to scale.
 
 ## Procedural planet surface maps
 
-`PlanetSurfaceTextures` generates deterministic 256×128 color maps at runtime for the eight planets. It uses layered Perlin noise, stylized terrestrial color regions, polar caps on Earth, and banding on the giant planets. Longitude sampling wraps around a circular domain so the left and right edges of each equirectangular map meet without the obvious vertical seam common in simple 2D noise maps. Mild anisotropic filtering improves texture readability at grazing angles, and missing planet materials are handled safely. The maps are illustrative visual material only: they are not measured satellite imagery, scientifically validated geology, or height/displacement maps. Texture resolution can be adjusted in the component Inspector; the default is intended to keep mobile memory use modest.
+`NASAResourceImporter` copies the bundled equirectangular Solar System Scope maps from `browser-explorer/assets/textures` into `Assets/Resources/PlanetTextures` and configures them for compressed, mipmapped mobile rendering. `PlanetSurfaceTextures` loads the eight major planet maps from Resources so they are available offline in the Android build. If a map is missing, it generates a deterministic procedural fallback. The Solar System Scope maps are visual maps based on NASA elevation and imaging data; they are not live observations, measured height fields, or a precision geology dataset. Attribution is retained in `browser-explorer/assets/textures/ATTRIBUTION.md` and shown in the in-game HUD.
 
 ## Saturn ring system
 
@@ -88,3 +88,12 @@ An internet connection is still required for downloading/installing the app, rem
 Camera focus now eases toward selected targets instead of snapping the focus point. Zoom changes also ease toward their requested distance. The deep-space destination catalog adds selectable illustrative markers for the Orion Nebula, Crab Nebula, Andromeda Galaxy, and Sombrero Galaxy alongside the nearby-star catalog.
 
 These markers are educational navigation landmarks: their scene positions, apparent sizes, and simple sphere visuals are not astronomical scale models or scientific nebula/galaxy renderings. The free-flight camera remains the navigation method; no spacecraft is spawned.
+
+
+## Unified asset integration (December 2026)
+
+The Unity build now imports the same committed planetary and moon texture package used by the browser prototype. On Unity Editor load, `NASAResourceImporter` copies supported JPG files into `Assets/Resources/PlanetTextures`, applies sRGB, repeat wrapping, mipmaps and platform compression, and refreshes the AssetDatabase. The runtime then loads the maps through `Resources.Load`, so the textures are bundled into the app and do not require an internet connection after installation.
+
+The Unity satellite catalog includes the Moon, Phobos, Deimos, Io, Europa, Ganymede, Callisto, Titan, Enceladus, Rhea, Miranda, Ariel, Umbriel, Titania, Oberon, and Triton. Available bundled maps are applied to the relevant bodies; Phobos and Deimos use their existing color fallback.
+
+The browser prototype remains a separate reference implementation for its richer scientific model and JPL Horizons snapshot workflow. Its Three.js code is not embedded in the Unity app. The Unity and browser scenes still require separate runtime validation.
