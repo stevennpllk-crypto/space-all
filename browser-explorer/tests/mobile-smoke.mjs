@@ -11,7 +11,7 @@ const expectedLocalTextures = [
   'sun.jpg', 'mercury.jpg', 'venus.jpg', 'earth.jpg', 'mars.jpg',
   'jupiter.jpg', 'saturn.jpg', 'uranus.jpg', 'neptune.jpg', 'moon.jpg',
   'io.jpg', 'europa.jpg', 'ganymede.jpg', 'callisto.jpg', 'titan.jpg', 'triton.jpg',
-  'enceladus.jpg', 'rhea.jpg', 'miranda.jpg', 'ariel.jpg', 'umbriel.jpg', 'titania.jpg', 'oberon.jpg', 'lunar_elevation.jpg'
+  'enceladus.jpg', 'rhea.jpg', 'miranda.jpg', 'ariel.jpg', 'umbriel.jpg', 'titania.jpg', 'oberon.jpg', 'lunar_elevation.jpg', 'earth_clouds.jpg', 'mars_mola.jpg'
 ];
 const localTextureResponses = [];
 try {
@@ -89,7 +89,7 @@ try {
 
   assert.deepEqual(errors, [], 'No uncaught JavaScript exceptions should occur');
   const externalAssetFailures = failedRequests.filter(item => !item.url.startsWith('http://127.0.0.1:4173/'));
-  // Repeat the core journey with remote texture hosts blocked. The Three.js module CDN remains available.
+  // Repeat the core journey with remote texture hosts blocked. Three.js and all core textures are local.
   const offlinePage = await context.newPage();
   const offlineErrors = [];
   offlinePage.on('pageerror', error => offlineErrors.push(error.message));
