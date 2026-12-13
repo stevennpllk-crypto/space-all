@@ -1,0 +1,16 @@
+{
+  "body_id": "earth",
+  "dataset_name": "REQUIRED: exact DEM product title and release",
+  "provider": "REQUIRED: NASA PDS / USGS / ESA / other primary provider",
+  "source_url": "REQUIRED: exact product landing page or download URL",
+  "license_or_terms": "REQUIRED: redistribution and attribution terms",
+  "dataset_version": "REQUIRED",
+  "acquisition_or_release_date": "REQUIRED",
+  "coordinate_system": "Equirectangular longitude 0..360; latitude +90..-90",
+  "elevation_encoding": "Normalized grayscale 0..1 decoded linearly to elevation_min_m..elevation_max_m",
+  "elevation_min_m": -11000,
+  "elevation_max_m": 9000,
+  "albedo_dataset": "REQUIRED: exact image product title and version",
+  "albedo_source_url": "REQUIRED",
+  "processing_notes": "Document projection, resampling, no-data handling, color correction, and any reprojection."
+}
