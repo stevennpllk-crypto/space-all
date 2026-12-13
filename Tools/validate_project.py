@@ -332,3 +332,15 @@ for required_token in [
 if not (ROOT / "browser-explorer/vendor/README.md").is_file():
     raise SystemExit("The pinned Three.js vendor directory needs a source-control note.")
 print("Offline Android WebView packaging and local asset checks passed.")
+
+
+browser_smoke_workflow = (ROOT / ".github/workflows/browser-mobile-smoke.yml").read_text(encoding="utf-8")
+for required_token in [
+    "browser-explorer/vendor/three.module.js",
+    "browser-explorer/assets/textures/earth_clouds.jpg",
+    "browser-explorer/assets/textures/mars_mola.jpg",
+    "Run mobile browser simulation",
+]:
+    if required_token not in browser_smoke_workflow:
+        raise SystemExit("Browser mobile smoke test is missing local runtime setup: " + required_token)
+print("Browser mobile smoke test local asset setup checks passed.")
