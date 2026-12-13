@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0.0",
+  "project": "JASSIM SPACE UNIVERSE",
+  "scope": "Solar System catalog; expand only with traceable source data",
+  "asset_format": "glb",
+  "bodies": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "class": "star",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "class": "planet",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "class": "planet",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "earth",
+      "name": "Earth",
+      "class": "planet",
+      "priority": 0,
+      "status": "first_milestone"
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "class": "natural_satellite",
+      "parent": "earth",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "class": "planet",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "phobos",
+      "name": "Phobos",
+      "class": "natural_satellite",
+      "parent": "mars",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "deimos",
+      "name": "Deimos",
+      "class": "natural_satellite",
+      "parent": "mars",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "jupiter",
+      "name": "Jupiter",
+      "class": "planet",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "class": "natural_satellite",
+      "parent": "jupiter",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "europa",
+      "name": "Europa",
+      "class": "natural_satellite",
+      "parent": "jupiter",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "ganymede",
+      "name": "Ganymede",
+      "class": "natural_satellite",
+      "parent": "jupiter",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "callisto",
+      "name": "Callisto",
+      "class": "natural_satellite",
+      "parent": "jupiter",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "saturn",
+      "name": "Saturn",
+      "class": "planet",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "class": "natural_satellite",
+      "parent": "saturn",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "enceladus",
+      "name": "Enceladus",
+      "class": "natural_satellite",
+      "parent": "saturn",
+      "priority": 3,
+      "status": "planned"
+    },
+    {
+      "id": "uranus",
+      "name": "Uranus",
+      "class": "planet",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "neptune",
+      "name": "Neptune",
+      "class": "planet",
+      "priority": 1,
+      "status": "planned"
+    },
+    {
+      "id": "pluto",
+      "name": "Pluto",
+      "class": "dwarf_planet",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "ceres",
+      "name": "Ceres",
+      "class": "dwarf_planet",
+      "priority": 2,
+      "status": "planned"
+    },
+    {
+      "id": "eris",
+      "name": "Eris",
+      "class": "dwarf_planet",
+      "priority": 3,
+      "status": "planned"
+    },
+    {
+      "id": "haumea",
+      "name": "Haumea",
+      "class": "dwarf_planet",
+      "priority": 3,
+      "status": "planned"
+    },
+    {
+      "id": "makemake",
+      "name": "Makemake",
+      "class": "dwarf_planet",
+      "priority": 3,
+      "status": "planned"
+    }
+  ]
+}
