@@ -3,7 +3,7 @@
 An isolated browser-based 3D Solar System exploration prototype, developed on the `jassim-space-explorer-web` branch.
 
 ## Run locally
-Open `index.html` through a local static server. The Three.js ES module is loaded from jsDelivr, so an internet connection is required.
+Open `index.html` through a local static server. The app imports the pinned Three.js module from `vendor/three.module.js`. The deployment and Android build workflows download that module before packaging; core scene rendering and bundled textures then work offline.
 
 ## Controls
 - Use the Arabic search field above the celestial-body list to filter planets and moons by name; selecting a result focuses the corresponding body.
