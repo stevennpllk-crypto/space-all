@@ -61,3 +61,7 @@ A small touch-first Unity scene generator is now included:
 The GLB is authored in metres. The viewer applies a separate (10^{-6}) display transform so an Earth-sized model fits ordinary Unity camera coordinates without changing the scientific radius stored in metadata. Touch drag rotates the globe and two-finger pinch zooms; mouse drag and wheel work in the Editor.
 
 This scene generator is source code only until imported and run in Unity Editor. It does not create a substitute Earth model if the scientific GLB is missing. The current session has no Unity Editor, Android SDK, Gradle, ADB, or Android device host available, so no APK or live-device result is claimed. Do not use GitHub Actions or Ramus for this testing stage. A universal APK/AAB must first be built outside those services, then it can be uploaded to a hosted Android runner such as SpawnDroid for live touch and Logcat testing. SpawnDroid account creation and any terms acceptance must be completed by an eligible account holder.
+
+## DEM coverage gate
+
+The Earth raster preprocessor now requires 100% finite DEM coverage on the target global grid. The current GLB mesh builder has no explicit geometry coverage-mask support, so accepting partial DEMs would silently encode missing regions as zero elevation. The preprocessor therefore stops before writing the heightmap whenever any target pixel is missing or non-finite. This is intentionally strict: incomplete products must wait until coverage-mask support is implemented, rather than being presented as complete global terrain.
