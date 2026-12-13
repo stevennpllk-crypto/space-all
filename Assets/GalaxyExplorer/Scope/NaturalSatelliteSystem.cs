@@ -5,9 +5,10 @@ using UnityEngine;
 namespace GalaxyExplorer.Scope
 {
     /// <summary>
-    /// Adds a lightweight, illustrative set of major natural satellites.
-    /// Orbital distances and displayed radii are compressed for readability;
-    /// periods are approximate sidereal values in Earth days.
+    /// Creates a mobile-friendly selection of major natural satellites.
+    /// Distances and displayed radii are compressed for visibility; orbital
+    /// periods are approximate and are not a precision ephemeris.
+    /// Bundled mission-map textures are loaded locally for offline operation.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class NaturalSatelliteSystem : MonoBehaviour
@@ -48,7 +49,15 @@ namespace GalaxyExplorer.Scope
             new Satellite("Jupiter", "Europa", 0.245f, 1.02f, 3.5512f, new Color(0.78f, 0.73f, 0.62f)),
             new Satellite("Jupiter", "Ganymede", 0.413f, 1.34f, 7.1546f, new Color(0.55f, 0.52f, 0.48f)),
             new Satellite("Jupiter", "Callisto", 0.378f, 1.70f, 16.689f, new Color(0.39f, 0.36f, 0.33f)),
-            new Satellite("Saturn", "Titan", 0.404f, 1.42f, 15.945f, new Color(0.82f, 0.59f, 0.31f))
+            new Satellite("Saturn", "Titan", 0.404f, 1.42f, 15.945f, new Color(0.82f, 0.59f, 0.31f)),
+            new Satellite("Saturn", "Enceladus", 0.040f, 0.78f, 1.3702f, new Color(0.84f, 0.88f, 0.92f)),
+            new Satellite("Saturn", "Rhea", 0.120f, 1.90f, 4.5182f, new Color(0.68f, 0.68f, 0.70f)),
+            new Satellite("Uranus", "Miranda", 0.037f, 0.62f, 1.4135f, new Color(0.58f, 0.56f, 0.54f)),
+            new Satellite("Uranus", "Ariel", 0.091f, 0.86f, 2.5204f, new Color(0.72f, 0.72f, 0.70f)),
+            new Satellite("Uranus", "Umbriel", 0.073f, 1.10f, 4.1442f, new Color(0.38f, 0.37f, 0.39f)),
+            new Satellite("Uranus", "Titania", 0.124f, 1.42f, 8.7059f, new Color(0.66f, 0.64f, 0.61f)),
+            new Satellite("Uranus", "Oberon", 0.119f, 1.76f, 13.4632f, new Color(0.58f, 0.55f, 0.52f)),
+            new Satellite("Neptune", "Triton", 0.212f, 0.92f, 5.8769f, new Color(0.74f, 0.72f, 0.69f))
         };
 
         [SerializeField] private bool animate = true;
@@ -92,6 +101,15 @@ namespace GalaxyExplorer.Scope
                     Material moonMaterial = new Material(satelliteMaterial);
                     if (moonMaterial.HasProperty("_BaseColor")) moonMaterial.SetColor("_BaseColor", data.color);
                     if (moonMaterial.HasProperty("_Color")) moonMaterial.SetColor("_Color", data.color);
+
+                    Texture2D missionMap = Resources.Load<Texture2D>("PlanetTextures/" + data.name.ToLowerInvariant());
+                    if (missionMap != null)
+                    {
+                        if (moonMaterial.HasProperty("_BaseMap")) moonMaterial.SetTexture("_BaseMap", missionMap);
+                        if (moonMaterial.HasProperty("_MainTex")) moonMaterial.SetTexture("_MainTex", missionMap);
+                        moonMaterial.mainTexture = missionMap;
+                    }
+
                     moonRenderer.sharedMaterial = moonMaterial;
                     satelliteMaterials.Add(moonMaterial);
                 }
